@@ -97,3 +97,24 @@ button, input { font: inherit; }
 .review-editor label{display:grid;gap:7px;font-size:13px;font-weight:800}
 .review-editor select,.review-editor textarea{width:100%;padding:11px;border:1px solid #d5e2d7;border-radius:9px;background:#fff;font:inherit}
 .review-editor .catalog-view{width:fit-content;min-width:170px}
+
+
+.account-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.account-layout>.seller-section:last-child{grid-column:1/-1}
+.account-form{display:grid;gap:13px}
+.account-form label{display:grid;gap:7px;font-size:13px;font-weight:800;color:#304638}
+.account-form input{width:100%;min-height:44px;padding:11px 12px;border:1px solid #d5e2d7;border-radius:9px;background:#fff;font:inherit}
+.account-form input[readonly]{background:#f2f6f3;color:#6a766e}
+.account-address-form{margin-top:22px;padding:18px;border:1px solid #e0e9e2;border-radius:14px;background:#f8fbf8}
+.account-address-form h3{margin:0 0 4px}
+.account-address-form .checkout-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-layout .order-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.seller-store-hero{display:flex;flex-direction:column;gap:18px}
+.seller-store-identity{display:flex;align-items:center;gap:18px}
+.seller-store-identity img,.seller-store-monogram{width:84px;height:84px;border-radius:16px;object-fit:cover;background:#fff;border:1px solid #d7e8db}
+.seller-store-monogram{display:grid;place-items:center;font-size:32px;font-weight:900;color:#176b3a}
+.seller-store-identity h1{margin:4px 0;font-size:clamp(28px,4vw,42px)}
+.seller-store-identity p:last-child{margin:4px 0;color:#5c6c61}
+.catalog-card-link{display:grid;gap:8px;color:inherit;text-decoration:none}
+.catalog-card-link .catalog-view{display:block;text-align:center}
+@media(max-width:700px){.account-layout{grid-template-columns:1fr}.account-layout>.seller-section:last-child{grid-column:auto}.account-address-form .checkout-two{grid-template-columns:1fr}.seller-store-identity{align-items:flex-start}.seller-store-identity img,.seller-store-monogram{width:66px;height:66px;flex:0 0 66px}}
