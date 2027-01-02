@@ -2137,6 +2137,7 @@ class _MoreAccountHubState extends State<_MoreAccountHub>{
         _option(Icons.inventory_2_outlined,'Product Management',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminProductManagementPage()))),
         _option(Icons.calculate_outlined,'Shared Cost Settings',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminSharedCostSettingsPage()))),
         _option(Icons.account_balance_outlined,'Wallet Withdrawals',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminCustomerWalletWithdrawalsPage()))),
+        _option(Icons.account_balance_wallet_outlined,'Seller Wallet Payouts',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminSellerWalletWithdrawalsPage()))),
         _option(Icons.currency_rupee,'Return Refunds',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminCustomerRefundsPage()))),
         _option(Icons.cancel_schedule_send_outlined,'Order Cancellations',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminOrderCancellationsPage()))),
       ],
