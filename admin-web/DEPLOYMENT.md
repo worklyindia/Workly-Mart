@@ -14,6 +14,20 @@ This repository change is not a production deployment. Use a staging environment
 6. Deploy a Preview build first. Test the entire checklist below before promoting it to Production.
 7. Add the production domain in Vercel, configure the DNS records Vercel supplies, and wait for HTTPS to become active.
 
+## 1A. Supabase client variables for CI and hosting
+
+The Android/iOS release workflows require these GitHub **Actions repository variables** (not secrets; both values are intended for client apps):
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+
+Add them at GitHub repository Settings → Secrets and variables → Actions → Variables. The Android release job deliberately stops before packaging if either value is missing, so it cannot create an APK that silently has no backend connection.
+
+For Vercel, add:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+Set them for Preview and Production in Vercel Project → Settings → Environment Variables. Copy the exact URL and publishable key from the existing Workly Mart Supabase project. Never use a service-role key as a client value or expose it to the browser.
+
 ## 2. Supabase Auth and storage
 
 1. In Supabase Authentication URL Configuration, set the production Site URL to the final HTTPS domain.
