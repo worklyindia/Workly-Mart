@@ -58,7 +58,7 @@ class WorklyFlipkartHome extends StatelessWidget {
                     height: 42,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: .16),
-                      borderRadius: BorderRadius.circular(13),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(Icons.shopping_bag_rounded,
                         color: Colors.white, size: 25),
@@ -146,7 +146,7 @@ class WorklyFlipkartHome extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 164),
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(19),
+                  borderRadius: BorderRadius.circular(4),
                   gradient: const LinearGradient(
                     colors: [Color(0xFF2874F0), Color(0xFF1558B0)],
                     begin: Alignment.topLeft,
@@ -415,7 +415,7 @@ class _ProductCard extends StatelessWidget {
     final String seller = product.sellerName?.toString() ?? '';
     return Material(
       color: colors.surface,
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: BorderRadius.circular(4),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
