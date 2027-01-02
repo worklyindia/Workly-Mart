@@ -44,4 +44,21 @@ Splash/onboarding, auth, home, category/search, product list/detail, wishlist, c
 7. Only then remove superseded UI files in this feature branch and open a review PR. Never delete production data or Supabase backend assets as part of UI replacement.
 
 ## Current status
-This branch is the integration work area. This plan does not claim that the three projects have been fully cloned, ported, wired, or tested. The existing main branch remains unchanged.
+
+### Implemented on the feature branch
+- Customer web storefront, product catalogue filters/sorting, product detail, cart image presentation and wishlist.
+- Customer account page with profile editing, saved delivery addresses and recent orders.
+- Public seller storefront on web and Flutter, linked from product details; seller follow controls on both clients.
+- Product reviews on web and Flutter now require a delivered order item and write the exact `order_item_id` required by the existing Supabase review policy.
+- Seller and admin dashboard visual refinements, including seller inventory/order KPIs and admin returns/payment/customer KPIs.
+- Role-aware portal and links between the customer, seller and admin workspaces.
+- Existing Supabase project, schema, RLS, Storage, Edge Functions, payments and production data remain the source of truth.
+
+### Verification still required
+- Current-head Website TypeScript, lint and Next build; Android Flutter analyze, tests and release APK build; iOS build.
+- Browser/mobile screen-by-screen visual acceptance against the agreed reference and real-device responsive checks.
+- Authenticated E2E flows for customer checkout/order lifecycle, seller product/order fulfilment, admin moderation/refunds, reviews, seller follows, address book and payment/shipping callbacks.
+- Staging verification with test accounts and Razorpay/Shiprocket sandbox callbacks. Do not perform test transactions against production.
+- Preview deployment smoke test, followed by a separately approved production rollout and post-deploy health check.
+
+The current production Vercel deployment is still the existing `main` deployment; this feature branch has not been promoted. The feature branch and draft PR remain separate from `main`. This is incremental implementation, not a claim that the full Flipkart-style replacement is complete or production verified.
