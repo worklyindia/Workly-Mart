@@ -659,8 +659,8 @@ class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
       if(seller==null)throw Exception('This seller storefront is unavailable.');
       final rows=await db.from('products').select('id,seller_id,name,description,price,unit,available_quantity,image_paths,video_url,discount_percent,categories(name),seller_profiles(store_name,district,logo_url)').eq('seller_id',widget.sellerId).eq('status','active').gt('available_quantity',0).order('created_at',ascending:false).limit(60);
       if(!mounted)return;
-      setState(()=>{storeName:(seller['store_name']??'Seller Store').toString(),district:(seller['district']??'').toString(),logoUrl:(seller['logo_url']??'').toString(),products:rows.map((r)=>FarmProduct.fromMap(r)).toList(),loading:false});
-    }catch(e){if(mounted)setState(()=>{error:e.toString(),loading:false});}
+      setState((){storeName=(seller['store_name']??'Seller Store').toString();district=(seller['district']??'').toString();logoUrl=(seller['logo_url']??'').toString();products=rows.map((r)=>FarmProduct.fromMap(r)).toList();loading=false;});
+    }catch(e){if(mounted)setState((){error=e.toString();loading=false;});}
   }
   Future<void> _add(FarmProduct product)async{
     final user=Supabase.instance.client.auth.currentUser;
