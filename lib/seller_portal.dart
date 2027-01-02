@@ -692,79 +692,109 @@ class SellerWalletPage extends StatefulWidget {
 }
 class _SellerWalletPageState extends State<SellerWalletPage>{
   final db=Supabase.instance.client;
-  bool loading=true;
+  bool loading=true,busy=false;
   String? error,sellerCode;
   num balance=0,holdBalance=0;
-  List<Map<String,dynamic>> transactions=[];
+  List<Map<String,dynamic>> transactions=[],bankAccounts=[],withdrawals=[];
   @override void initState(){super.initState();load();}
-  String _money(dynamic value)=>'₹${(value as num? ?? 0).toStringAsFixed(2)}';
+  String _money(dynamic value)=>'₹'+((value as num? ?? 0).toStringAsFixed(2));
   String _ist(dynamic raw){
     final parsed=DateTime.tryParse(raw?.toString()??'');
     if(parsed==null)return '—';
     final t=parsed.toUtc().add(const Duration(hours:5,minutes:30));
     const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
-    final hour24=t.hour, hour=hour24%12==0?12:hour24%12, minute=t.minute.toString().padLeft(2,'0');
+    final hour24=t.hour,hour=hour24%12==0?12:hour24%12,minute=t.minute.toString().padLeft(2,'0');
     final day=t.day.toString().padLeft(2,'0');
-    return '$day ${months[t.month-1]} ${t.year} | ${hour.toString().padLeft(2,'0')} : $minute ${hour24>=12?'PM':'AM'}';
+    return day+' '+months[t.month-1]+' '+t.year.toString()+' | '+hour.toString().padLeft(2,'0')+' : '+minute+' '+(hour24>=12?'PM':'AM');
   }
   Future<void> load()async{
     setState(()=>loading=true);error=null;
     try{
       final profile=await db.from('seller_profiles').select('seller_code').eq('id',widget.sellerId).maybeSingle();sellerCode=profile?['seller_code']?.toString();
       final wallet=await db.from('seller_wallets').select('id,balance,hold_balance,currency').eq('seller_id',widget.sellerId).maybeSingle();
-      if(wallet==null){
-        balance=0;transactions=[];
-      }else{
+      if(wallet==null){balance=0;holdBalance=0;transactions=[];}else{
         balance=(wallet['balance'] as num?)??0;holdBalance=(wallet['hold_balance'] as num?)??0;
         transactions=List<Map<String,dynamic>>.from(await db.from('seller_wallet_transactions').select('id,order_id,transaction_type,amount,description,created_at,shipment_id').eq('seller_id',widget.sellerId).order('created_at',ascending:false).limit(100));
       }
+      bankAccounts=List<Map<String,dynamic>>.from(await db.from('seller_wallet_bank_accounts').select('id,account_holder,bank_name,account_number,ifsc_code').eq('seller_id',widget.sellerId).order('created_at',ascending:false));
+      withdrawals=List<Map<String,dynamic>>.from(await db.from('seller_wallet_withdrawals').select('id,amount,status,utr_reference,created_at').eq('seller_id',widget.sellerId).order('created_at',ascending:false).limit(30));
     }catch(e){error=e.toString();}
     if(mounted)setState(()=>loading=false);
   }
+  Future<void> _addBankAccount()async{
+    final holder=TextEditingController(),bank=TextEditingController(),account=TextEditingController(),ifsc=TextEditingController();
+    try{
+      final ok=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+        title:const Text('Add Bank Account'),
+        content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+          TextField(controller:holder,decoration:const InputDecoration(labelText:'Account holder name')),
+          TextField(controller:bank,decoration:const InputDecoration(labelText:'Bank name')),
+          TextField(controller:account,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Account number')),
+          TextField(controller:ifsc,textCapitalization:TextCapitalization.characters,decoration:const InputDecoration(labelText:'IFSC code')),
+        ])),
+        actions:[TextButton(onPressed:()=>Navigator.pop(context,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(context,true),child:const Text('Save'))],
+      ));
+      if(ok!=true)return;
+      final accountNumber=account.text.trim(),ifscCode=ifsc.text.trim().toUpperCase();
+      if(holder.text.trim().length<2||bank.text.trim().length<2||!RegExp(r'^[0-9]{6,24}$').hasMatch(accountNumber)||!RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$').hasMatch(ifscCode))throw Exception('Check account holder, bank, account number and IFSC details.');
+      setState(()=>busy=true);
+      await db.from('seller_wallet_bank_accounts').insert({'seller_id':widget.sellerId,'account_holder':holder.text.trim(),'bank_name':bank.text.trim(),'account_number':accountNumber,'ifsc_code':ifscCode});
+      await load();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bank account saved securely.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not save bank account: '+e.toString())));}
+    finally{holder.dispose();bank.dispose();account.dispose();ifsc.dispose();if(mounted)setState(()=>busy=false);}
+  }
+  Future<void> _withdraw()async{
+    if(bankAccounts.isEmpty){await _addBankAccount();return;}
+    String? bankId=bankAccounts.first['id']?.toString();final amount=TextEditingController();
+    try{
+      final ok=await showDialog<bool>(context:context,builder:(context)=>StatefulBuilder(builder:(context,setDialog)=>AlertDialog(
+        title:const Text('Request Wallet Withdrawal'),
+        content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+          DropdownButtonFormField<String>(value:bankId,decoration:const InputDecoration(labelText:'Payout bank account'),items:bankAccounts.map((b)=>DropdownMenuItem<String>(value:b['id'].toString(),child:Text((b['bank_name']??'Bank').toString()+' •••• '+b['account_number'].toString().substring(b['account_number'].toString().length-4)))).toList(),onChanged:(value)=>setDialog(()=>bankId=value)),
+          TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText:'Amount',prefixText:'₹ ',helperText:'Available: '+_money(balance))),
+        ])),
+        actions:[TextButton(onPressed:()=>Navigator.pop(context,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(context,true),child:const Text('Request'))],
+      )));
+      if(ok!=true)return;
+      final value=num.tryParse(amount.text.trim());
+      if(bankId==null||value==null||value<=0||value>balance)throw Exception('Enter a valid amount within your available balance.');
+      setState(()=>busy=true);
+      final result=await db.rpc('request_seller_wallet_withdrawal',params:{'p_bank_account_id':bankId,'p_amount':value});
+      await load();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Withdrawal request submitted: '+result.toString())));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Withdrawal request failed: '+e.toString())));}
+    finally{amount.dispose();if(mounted)setState(()=>busy=false);}
+  }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Wallet'),actions:[IconButton(onPressed:load,icon:const Icon(Icons.refresh))]),
-    body:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Padding(padding:const EdgeInsets.all(WorklySpace.x5),child:Text('Wallet Could Not Load: $error'))):RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.all(WorklySpace.x4),children:[
+    body:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Padding(padding:const EdgeInsets.all(WorklySpace.x5),child:Text('Wallet Could Not Load: '+error!))):RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.all(WorklySpace.x4),children:[
       Card(child:Padding(padding:const EdgeInsets.all(WorklySpace.x5),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('Seller ID: ${sellerCode??'Not Assigned'}',style:const TextStyle(fontWeight:FontWeight.w700)),
-        const SizedBox(height:6),
-        const Text('Available Wallet Balance',style:TextStyle(fontWeight:FontWeight.w700)),
+        Text('Seller ID: '+(sellerCode??'Not Assigned'),style:const TextStyle(fontWeight:FontWeight.w700)),
+        const SizedBox(height:6),const Text('Available Wallet Balance',style:TextStyle(fontWeight:FontWeight.w700)),const SizedBox(height:8),
+        Row(crossAxisAlignment:CrossAxisAlignment.center,children:[
+          Expanded(child:Text(_money(balance),style:const TextStyle(fontSize:30,fontWeight:FontWeight.w900))),
+          const SizedBox(width:8),OutlinedButton(onPressed:busy?null:_withdraw,child:const Text('Withdraw')),
+        ]),
         const SizedBox(height:8),
-        Row(
-          crossAxisAlignment:CrossAxisAlignment.center,
-          children:[
-            Expanded(child:Text(_money(balance),style:const TextStyle(fontSize:30,fontWeight:FontWeight.w900))),
-            const SizedBox(width:8),
-            OutlinedButton(
-              onPressed:()=>showDialog<void>(
-                context:context,
-                builder:(context)=>AlertDialog(
-                  title:const Text('Withdraw Funds'),
-                  content:const Text('Bank Withdrawals Are Not Available Yet. Your Wallet Balance Will Remain Safe.'),
-                  actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('OK'))],
-                ),
-              ),
-              child:const Text('Withdraw'),
-            ),
-          ],
-        ),
+        OutlinedButton.icon(onPressed:busy?null:_addBankAccount,icon:const Icon(Icons.account_balance),label:const Text('Manage Bank Accounts')),
       ]))),
       const SizedBox(height:10),
-      Text('Hold Balance: ${_money(holdBalance)}',style:TextStyle(fontWeight:FontWeight.w800,color:Theme.of(context).colorScheme.tertiary)),
-      const SizedBox(height:18),
-      const Text('Transaction History',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900)),
-      const SizedBox(height:8),
+      Text('Hold Balance: '+_money(holdBalance),style:TextStyle(fontWeight:FontWeight.w800,color:Theme.of(context).colorScheme.tertiary)),
+      const SizedBox(height:18),const Text('Payout Bank Accounts',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900)),
+      if(bankAccounts.isEmpty)const Padding(padding:EdgeInsets.all(WorklySpace.x3),child:Text('Add a bank account to request withdrawals.')),
+      ...bankAccounts.map((b)=>Card(child:ListTile(leading:const Icon(Icons.account_balance),title:Text(b['bank_name']?.toString()??'Bank'),subtitle:Text((b['account_holder']??'').toString()+' •••• '+b['account_number'].toString().substring(b['account_number'].toString().length-4)+' · '+(b['ifsc_code']??''))))),
+      const SizedBox(height:18),const Text('Withdrawal History',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900)),
+      if(withdrawals.isEmpty)const Padding(padding:EdgeInsets.all(WorklySpace.x3),child:Text('No withdrawal requests yet.')),
+      ...withdrawals.map((w)=>Card(child:ListTile(title:Text(_money(w['amount'])),subtitle:Text(_ist(w['created_at'])+'\n'+(w['utr_reference']?.toString()??'UTR pending')),isThreeLine:true,trailing:Chip(label:Text(w['status']?.toString()??'pending'))))),
+      const SizedBox(height:18),const Text('Transaction History',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900)),const SizedBox(height:8),
       if(transactions.isEmpty)const Padding(padding:EdgeInsets.all(WorklySpace.x6),child:Center(child:Text('No Wallet Transactions Yet. Delivered Orders Will Appear Here.'))),
-      ...transactions.map((tx){
-        final credit=tx['transaction_type']=='credit';
-        final order=(tx['order_id']??'').toString();
-        return Card(child:ListTile(
-          leading:CircleAvatar(backgroundColor:(credit?Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.error).withValues(alpha:.12),child:Icon(credit?Icons.south_west:Icons.north_east,color:credit?Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.error)),
-          title:Text(tx['description']?.toString()??(credit?'Product Sale Credit':'Delivery Charge'),style:const TextStyle(fontWeight:FontWeight.w800)),
-          subtitle:Text('Order #${order.length>8?order.substring(0,8):order}\n${_ist(tx['created_at'])}',style:const TextStyle(fontSize:11)),
-          isThreeLine:true,
-          trailing:Text('${credit?'+':'−'}${_money(tx['amount'])}',style:TextStyle(fontWeight:FontWeight.w900,color:credit?Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.error)),
-        ));
-      }),
+      ...transactions.map((tx){final credit=tx['transaction_type']=='credit';final order=(tx['order_id']??'').toString();return Card(child:ListTile(
+        leading:CircleAvatar(backgroundColor:(credit?Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.error).withValues(alpha:.12),child:Icon(credit?Icons.south_west:Icons.north_east,color:credit?Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.error)),
+        title:Text(tx['description']?.toString()??(credit?'Product Sale Credit':'Delivery Charge'),style:const TextStyle(fontWeight:FontWeight.w800)),
+        subtitle:Text('Order #'+(order.length>8?order.substring(0,8):order)+'\n'+_ist(tx['created_at']),style:const TextStyle(fontSize:11)),isThreeLine:true,
+        trailing:Text((credit?'+':'−')+_money(tx['amount']),style:TextStyle(fontWeight:FontWeight.w900,color:credit?Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.error)),
+      ));}),
     ])),
   );
 }
