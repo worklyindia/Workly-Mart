@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -9,6 +10,7 @@ type Product = {
   id: string;
   name: string;
   description: string | null;
+  image_paths?: string[];
   price: number;
   discount_percent?: number | null;
   discount_starts_at?: string | null;
@@ -41,7 +43,7 @@ function ProductsContent() {
         supabase.from("categories").select("id,name,slug").eq("is_active", true).order("sort_order"),
         supabase
           .from("products")
-          .select("id,name,description,price,discount_percent,discount_starts_at,discount_ends_at,unit,available_quantity,category_id,created_at,categories(name),seller_profiles(store_name)")
+          .select("id,name,description,price,discount_percent,discount_starts_at,discount_ends_at,unit,available_quantity,category_id,image_paths,created_at,categories(name),seller_profiles(store_name)")
           .eq("status", "active")
           .order("created_at", { ascending: false })
           .limit(100),
@@ -95,7 +97,7 @@ function ProductsContent() {
         <section className="catalog-grid" aria-label="Products">
           {visible.map((product) => (
             <article className="catalog-card" key={product.id}>
-              <div className="catalog-placeholder" aria-hidden="true">WM</div>
+              <div className="catalog-placeholder" aria-hidden="true">{product.image_paths?.[0]?<Image src={createClient().storage.from("product-images").getPublicUrl(product.image_paths[0]).data.publicUrl} alt={product.name} width={320} height={180} unoptimized className="market-product-image"/>:"WM"}</div>
               <p className="catalog-category">{product.categories?.name ?? "Marketplace"}</p>
               <h2>{product.name}</h2>
               <p className="catalog-seller">{product.seller_profiles?.store_name ?? "Verified seller"}</p>
