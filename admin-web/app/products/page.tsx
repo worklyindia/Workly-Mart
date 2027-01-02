@@ -1,0 +1,106 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+type Product = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  unit: string;
+  available_quantity: number;
+  category_id: string | null;
+  created_at: string;
+  categories?: { name: string } | null;
+  seller_profiles?: { store_name: string } | null;
+};
+
+type Category = { id: string; name: string; slug: string };
+
+export default function ProductsPage() {
+  const params = useSearchParams();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [query, setQuery] = useState(params.get("q") ?? "");
+  const [category, setCategory] = useState(params.get("category") ?? "");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const supabase = createClient();
+      const [categoryResult, productResult] = await Promise.all([
+        supabase.from("categories").select("id,name,slug").eq("is_active", true).order("sort_order"),
+        supabase
+          .from("products")
+          .select("id,name,description,price,unit,available_quantity,category_id,created_at,categories(name),seller_profiles(store_name)")
+          .eq("status", "active")
+          .order("created_at", { ascending: false })
+          .limit(100),
+      ]);
+      if (categoryResult.error) throw categoryResult.error;
+      if (productResult.error) throw productResult.error;
+      setCategories(categoryResult.data ?? []);
+      setProducts((productResult.data ?? []) as unknown as Product[]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Products could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const visible = products.filter((product) => {
+    const term = query.trim().toLowerCase();
+    const matchesText = !term || [product.name, product.description, product.seller_profiles?.store_name, product.categories?.name]
+      .join(" ").toLowerCase().includes(term);
+    return matchesText && (!category || product.category_id === category);
+  });
+
+  return (
+    <main className="catalog-page">
+      <header className="catalog-header">
+        <a href="/" className="catalog-brand">Workly Mart</a>
+        <a href="/cart" className="catalog-cart">Cart</a>
+      </header>
+      <section className="catalog-intro">
+        <p className="catalog-eyebrow">WORKLY INDIA MARKETPLACE</p>
+        <h1>Explore products</h1>
+        <p>Discover active listings from approved Workly Mart sellers.</p>
+      </section>
+      <section className="catalog-tools" aria-label="Product filters">
+        <label className="catalog-search">
+          <span>Search products</span>
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by product, category or seller" />
+        </label>
+        <label className="catalog-search">
+          <span>Category</span>
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="">All categories</option>
+            {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+      </section>
+      {loading ? <p className="catalog-state">Loading products…</p> : error ? <p className="catalog-state catalog-error">{error}</p> : visible.length === 0 ? <p className="catalog-state">No active products match your search.</p> : (
+        <section className="catalog-grid" aria-label="Products">
+          {visible.map((product) => (
+            <article className="catalog-card" key={product.id}>
+              <div className="catalog-placeholder" aria-hidden="true">WM</div>
+              <p className="catalog-category">{product.categories?.name ?? "Marketplace"}</p>
+              <h2>{product.name}</h2>
+              <p className="catalog-seller">{product.seller_profiles?.store_name ?? "Verified seller"}</p>
+              <p className="catalog-price">₹{Number(product.price).toLocaleString("en-IN")} <span>/ {product.unit}</span></p>
+              <p className="catalog-stock">{Number(product.available_quantity) > 0 ? "In stock" : "Currently unavailable"}</p>
+              <a className="catalog-view" href={`/products/${product.id}`}>View product</a>
+            </article>
+          ))}
+        </section>
+      )}
+    </main>
+  );
+}
