@@ -48,17 +48,7 @@ jobs:
         run: flutter test
       - name: Build iOS release (unsigned)
         id: ios_build
-        env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
-        run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "Missing GitHub repository variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY."
-            exit 1
-          fi
-          flutter build ios --release --no-codesign \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+        run: flutter build ios --release --no-codesign
       - name: Publish iOS build summary
         if: always()
         run: |
