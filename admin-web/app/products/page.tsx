@@ -73,11 +73,13 @@ function ProductsContent() {
     return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category)) && (!minPrice || price >= Number(minPrice)) && (!maxPrice || price <= Number(maxPrice));
   });
 
+  const sortedVisible = [...visible].sort((a, b) => sort === "price-low" ? effectivePrice(a) - effectivePrice(b) : sort === "price-high" ? effectivePrice(b) - effectivePrice(a) : sort === "discount" ? effectiveDiscount(b) - effectiveDiscount(a) : new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
   return (
     <main className="catalog-page">
       <header className="catalog-header">
         <a href="/" className="catalog-brand">Workly Mart</a>
-        <a href="/cart" className="catalog-cart">Cart</a>
+        <nav className="catalog-nav"><a href="/auth">Login</a><a href="/orders">Orders</a><a href="/cart">🛒 Cart</a></nav>
       </header>
       <section className="catalog-intro">
         <p className="catalog-eyebrow">WORKLY INDIA MARKETPLACE</p>
@@ -96,6 +98,9 @@ function ProductsContent() {
             {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
+        <label className="catalog-search"><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="latest">Newest first</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="discount">Biggest discount</option></select></label>
+        <label className="catalog-search"><span>Minimum price (₹)</span><input type="number" min="0" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} placeholder="0"/></label>
+        <label className="catalog-search"><span>Maximum price (₹)</span><input type="number" min="0" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} placeholder="No limit"/></label>
       </section>
       {loading ? <p className="catalog-state">Loading products…</p> : error ? <p className="catalog-state catalog-error">{error}</p> : sortedVisible.length === 0 ? <p className="catalog-state">No active products match your search.</p> : (
         <section className="catalog-grid" aria-label="Products">
