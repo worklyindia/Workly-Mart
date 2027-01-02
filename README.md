@@ -5,7 +5,7 @@ India-focused multi-vendor marketplace by Workly India. Customer storefront and 
 ## Current modules
 - Flipkart-inspired Flutter marketplace storefront (custom implementation): blue/yellow top bar, search, category strip, promotional hero, product cards, wishlist, cart, bottom navigation, orders and account navigation.
 - Product reviews with server-enforced purchase checks and customer-owned favourites (migration 013).
-- Responsive Flipkart-style customer website with category discovery, search, sort and price filters, promotional deals, product detail, wishlist, cart, COD checkout and order history; existing Supabase-backed data flows retained.
+- Responsive Flipkart-style customer website with category discovery, search, sort and price filters, promotional deals, product detail, customer-owned wishlist, cart, COD checkout and order history; existing Supabase-backed data flows retained.
 - Seller workspace with onboarding, products, image upload, inventory, scheduled discounts, seller-wise orders, wallet and payout workflows.
 - Admin web dashboard for customers, seller approvals, product moderation, orders, payments, returns, commissions, promotions and payouts; Flutter admin moderation workflows retained.
 - Delivery partner onboarding, dispatch queue, foreground GPS updates, and photo + recipient signature proof.
