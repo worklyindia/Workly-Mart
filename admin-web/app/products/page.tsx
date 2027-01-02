@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { effectiveDiscount, effectivePrice } from "@/lib/pricing";
@@ -23,7 +23,7 @@ type Product = {
 
 type Category = { id: string; name: string; slug: string };
 
-export default function ProductsPage() {
+function ProductsContent() {
   const params = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -109,3 +109,5 @@ export default function ProductsPage() {
     </main>
   );
 }
+
+export default function ProductsPage(){return <Suspense fallback={<main className="catalog-page"><p className="catalog-state">Loading…</p></main>}><ProductsContent/></Suspense>;}
