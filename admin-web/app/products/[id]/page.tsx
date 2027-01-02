@@ -2,7 +2,8 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {useParams,useRouter} from "next/navigation";
-import {createClient} from "@/lib/supabase/client";\nimport {effectiveDiscount,effectivePrice} from "@/lib/pricing";
+import {createClient} from "@/lib/supabase/client";
+import {effectiveDiscount,effectivePrice} from "@/lib/pricing";
 type Product={id:string;name:string;description:string|null;price:number;discount_percent?:number|null;discount_starts_at?:string|null;discount_ends_at?:string|null;unit:string;available_quantity:number;category_id:string|null;image_paths:string[];categories?:{name:string}|null;seller_profiles?:{store_name:string}|null};
 export default function ProductDetailPage(){
  const params=useParams<{id:string}>(),router=useRouter();const [product,setProduct]=useState<Product|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
