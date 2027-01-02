@@ -21,8 +21,8 @@ import 'workly_skeleton.dart';
 import 'admin_product_management_page.dart' show AdminProductManagementPage;
 import 'admin_shared_cost_settings.dart';
 
-const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+const supabaseUrl = String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://bwbzcohfordgshszwggg.supabase.co');
+const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY', defaultValue: 'sb_publishable_KPmDCuxLiJzG9x0MBRPrcg_zvlCvpEz');
 bool get supabaseConfigured => supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 
 Future<void> main() async {
