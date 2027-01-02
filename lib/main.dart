@@ -665,8 +665,15 @@ class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
   Future<void> _add(FarmProduct product)async{
     final user=Supabase.instance.client.auth.currentUser;
     if(user==null||product.id==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Sign in to add products to your cart.')));return;}
-    try{await Supabase.instance.client.from('cart_items').upsert({'user_id':user.id,'product_id':product.id,'quantity':1},onConflict:'user_id,product_id');if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Added to cart.')));}
-    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not update cart: $e')));}
+    try{
+      final db=Supabase.instance.client;
+      final existing=await db.from('cart_items').select('id,quantity').eq('user_id',user.id).eq('product_id',product.id!).maybeSingle();
+      final quantity=((existing?['quantity'] as num?)??0).toInt()+1;
+      if(product.availableQuantity!=null&&quantity>product.availableQuantity!.toInt())throw Exception('You have reached the available stock limit.');
+      if(existing==null){await db.from('cart_items').insert({'user_id':user.id,'product_id':product.id,'quantity':quantity});}
+      else{await db.from('cart_items').update({'quantity':quantity}).eq('id',existing['id']);}
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Added to cart.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not update cart: $e')));}
   }
   @override Widget build(BuildContext context){
     final colors=Theme.of(context).colorScheme;
