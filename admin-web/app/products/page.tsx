@@ -31,6 +31,9 @@ function ProductsContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [category, setCategory] = useState(params.get("category") ?? "");
+  const [sort, setSort] = useState("latest");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -66,7 +69,8 @@ function ProductsContent() {
     const matchesText = !term || [product.name, product.description, product.seller_profiles_public?.store_name, product.categories?.name]
       .join(" ").toLowerCase().includes(term);
     const selectedCategory = categories.find((item) => item.id === category || item.slug === category || item.name.toLowerCase() === category.toLowerCase());
-    return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category));
+    const price = effectivePrice(product);
+    return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category)) && (!minPrice || price >= Number(minPrice)) && (!maxPrice || price <= Number(maxPrice));
   });
 
   return (
@@ -93,9 +97,9 @@ function ProductsContent() {
           </select>
         </label>
       </section>
-      {loading ? <p className="catalog-state">Loading products…</p> : error ? <p className="catalog-state catalog-error">{error}</p> : visible.length === 0 ? <p className="catalog-state">No active products match your search.</p> : (
+      {loading ? <p className="catalog-state">Loading products…</p> : error ? <p className="catalog-state catalog-error">{error}</p> : sortedVisible.length === 0 ? <p className="catalog-state">No active products match your search.</p> : (
         <section className="catalog-grid" aria-label="Products">
-          {visible.map((product) => (
+          {sortedVisible.map((product) => (
             <article className="catalog-card" key={product.id}>
               <div className="catalog-placeholder" aria-hidden="true">{product.image_paths?.[0]?<Image src={createClient().storage.from("product-images").getPublicUrl(product.image_paths[0]).data.publicUrl} alt={product.name} width={320} height={180} unoptimized className="market-product-image"/>:"WM"}</div>
               <p className="catalog-category">{product.categories?.name ?? "Marketplace"}</p>
