@@ -86,3 +86,14 @@ button, input { font: inherit; }
 .seller-section .catalog-search input,.seller-section .catalog-search select,.seller-form input,.seller-form select,.seller-form textarea,.seller-product-form input,.seller-product-form select,.seller-product-form textarea{width:100%;min-height:44px;padding:11px 12px;border:1px solid #d5e2d7;border-radius:9px;background:#fff}
 .seller-section button:disabled,.admin-review-actions button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:640px){.seller-overview,.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.seller-overview>*,.admin-metrics>article{padding:14px}.seller-section{margin:14px 0;padding:15px}.admin-review-actions button,.admin-actions button{flex:1 1 120px}}
+
+
+.product-reviews{margin-top:22px}
+.product-reviews .storefront-section-head h2{margin:4px 0}
+.review-stars{color:#b77900;font-weight:900;letter-spacing:1px}
+.review-stars span{color:#176b3a;font-size:12px;letter-spacing:0}
+.review-editor{display:grid;gap:12px;margin-top:20px;padding:18px;border:1px solid #dce9df;border-radius:14px;background:#f7fbf8}
+.review-editor h3{margin:0;font-size:18px}
+.review-editor label{display:grid;gap:7px;font-size:13px;font-weight:800}
+.review-editor select,.review-editor textarea{width:100%;padding:11px;border:1px solid #d5e2d7;border-radius:9px;background:#fff;font:inherit}
+.review-editor .catalog-view{width:fit-content;min-width:170px}
