@@ -365,7 +365,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
   Future<void> _load()async{
     if(!supabaseConfigured||widget.product.id==null){setState(()=>loading=false);return;}
     try{
-      final rows=await Supabase.instance.client.from('product_reviews').select('id,rating,review_text,created_at').eq('product_id',widget.product.id!).order('created_at',ascending:false);
+      final rows=await Supabase.instance.client.from('product_reviews').select('id,rating,review_text,created_at,order_item_id').eq('product_id',widget.product.id!).order('created_at',ascending:false);
       final user=Supabase.instance.client.auth.currentUser;
       var isFav=false;
       var isSellerFollowed=false;
@@ -607,7 +607,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
         if(loading)const Padding(padding:EdgeInsets.all(WorklySpace.x4),child:Center(child:CircularProgressIndicator())),
         if(!loading&&reviews.isEmpty)const Padding(padding:EdgeInsets.symmetric(vertical:14),child:Text('No reviews yet. Be the first verified buyer to share feedback.')),
         ...reviews.map((r)=>ListTile(contentPadding:EdgeInsets.zero,leading:const CircleAvatar(child:Icon(Icons.person_outline)),
-          title:const Text('Verified customer'),subtitle:Text(r['review_text']?.toString()??''),
+          title:Text(r['order_item_id']!=null?'Verified buyer':'Customer review'),subtitle:Text(r['review_text']?.toString()??''),
           trailing:Text('★ '+r['rating'].toString(),style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFFB77900))))),
         if(supabaseConfigured&&p.id!=null)...[
           const Divider(height:30),
