@@ -43,15 +43,21 @@ export default function PortalPage() {
         const { data: profile, error: profileError } = await db
           .from("profiles").select("role").eq("id", user.id).maybeSingle();
         if (profileError) throw profileError;
-        const role = profile?.role === "admin" ? "admin" : "customer";
+        const isAdmin = profile?.role === "admin";
         const { data: seller, error: sellerError } = await db
           .from("seller_profiles")
           .select("verification_status,is_suspended")
           .eq("user_id", user.id).maybeSingle();
         if (sellerError) throw sellerError;
+        // Admin permissions take precedence when an administrator also owns a seller account.
+        const role = isAdmin
+          ? "admin"
+          : seller?.verification_status === "approved" && seller?.is_suspended !== true
+            ? "seller"
+            : "customer";
         if (active) setState({
           email: user.email ?? "Signed-in account",
-          role: seller?.is_suspended ? "customer" : seller?.verification_status === "approved" ? "seller" : role,
+          role,
           sellerStatus: seller?.is_suspended ? "Seller access is suspended" : seller?.verification_status ?? null,
         });
       } catch (cause) {
