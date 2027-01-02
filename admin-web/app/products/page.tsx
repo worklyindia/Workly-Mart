@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";\nimport { effectiveDiscount, effectivePrice } from "@/lib/pricing";
+import { createClient } from "@/lib/supabase/client";
+import { effectiveDiscount, effectivePrice } from "@/lib/pricing";
 
 type Product = {
   id: string;
   name: string;
   description: string | null;
   price: number;
+  discount_percent?: number | null;
+  discount_starts_at?: string | null;
+  discount_ends_at?: string | null;
   unit: string;
   available_quantity: number;
   category_id: string | null;
