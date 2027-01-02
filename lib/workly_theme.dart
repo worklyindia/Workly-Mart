@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 /// market-lime accents and warm neutral surfaces. Keep semantic colors shared
 /// so customer, seller and admin screens remain visually consistent.
 abstract final class WorklyColors {
-  static const brand = Color(0xFF146B45);
-  static const brandDeep = Color(0xFF0D5134);
-  static const brandSoft = Color(0xFFB8E6C9);
-  static const accent = Color(0xFFD7F36A);
+  static const brand = Color(0xFF2874F0);
+  static const brandDeep = Color(0xFF1558B0);
+  static const brandSoft = Color(0xFFBBD5FF);
+  static const accent = Color(0xFFFFE11B);
   static const lightBackground = Color(0xFFF7F8F4);
   static const darkBackground = Color(0xFF101512);
   static const lightSurface = Color(0xFFFFFFFF);
@@ -20,9 +20,9 @@ abstract final class WorklyColors {
   static const darkTextSecondary = Color(0xFFB4C0B6);
   static const lightBorder = Color(0xFFDCE4DB);
   static const darkBorder = Color(0xFF3A493E);
-  static const lightFocus = Color(0xFF0D5134);
+  static const lightFocus = Color(0xFF1558B0);
   static const darkFocus = Color(0xFF9BDDAD);
-  static const lightSuccess = Color(0xFF146B45);
+  static const lightSuccess = Color(0xFF2874F0);
   static const darkSuccess = Color(0xFF9BDDAD);
   static const lightWarning = Color(0xFF936000);
   static const darkWarning = Color(0xFFFFD58A);
