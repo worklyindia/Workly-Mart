@@ -48,7 +48,7 @@ Splash/onboarding, auth, home, category/search, product list/detail, wishlist, c
 ### Implemented on the feature branch
 - Customer web storefront, product catalogue filters/sorting, product detail, cart image presentation and wishlist.
 - Customer account page with profile editing, saved delivery addresses and recent orders.
-- Public seller storefront on web and Flutter, linked from product details; seller follow controls on both clients.
+- Public seller storefront on web and Flutter, linked from product details. Seller follow is intentionally omitted because the production migration history removes the `seller_follows` table and RPC.
 - Product reviews on web and Flutter now require a delivered order item and write the exact `order_item_id` required by the existing Supabase review policy.
 - Seller and admin dashboard visual refinements, including seller inventory/order KPIs and admin returns/payment/customer KPIs.
 - Role-aware portal and links between the customer, seller and admin workspaces.
