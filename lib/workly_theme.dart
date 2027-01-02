@@ -31,11 +31,11 @@ abstract final class WorklyColors {
 
 /// Shared corner radii. Stronger rounding is reserved for featured surfaces.
 abstract final class WorklyRadius {
-  static const double small = 8;
-  static const double control = 13;
-  static const double card = 18;
-  static const double featured = 22;
-  static const double image = 14;
+  static const double small = 2;
+  static const double control = 4;
+  static const double card = 4;
+  static const double featured = 4;
+  static const double image = 4;
 }
 
 /// Aspect ratios are defined by the role of the media, not by source shape.
@@ -108,12 +108,12 @@ abstract final class WorklyTheme {
         labelLarge: baseText.labelLarge?.copyWith(fontWeight: FontWeight.w700),
       ).apply(bodyColor: text, displayColor: text),
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: text,
+        backgroundColor: WorklyColors.brand,
+        foregroundColor: Colors.white,
         elevation: WorklyElevation.flat,
         centerTitle: false,
         scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(color: text, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.35),
+        titleTextStyle: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.35),
       ),
       cardTheme: CardThemeData(
         color: surface,
