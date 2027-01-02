@@ -18,7 +18,7 @@ export default function HomePage() {
             <button style={{ border: 0, borderRadius: 7, padding: "0 18px", fontWeight: 700 }}>Search</button>
           </form>
           <nav aria-label="Main navigation" style={{ display: "flex", gap: 18, fontWeight: 700 }}>
-            <a href="/auth">Account</a><a href="/cart">Cart</a><a href="/seller">Become a seller</a>
+            <a href="/auth">Account</a><a href="/orders">Orders</a><a href="/cart">Cart</a><a href="/seller">Sell</a><a href="/admin">Admin</a>
           </nav>
         </div>
       </header>
