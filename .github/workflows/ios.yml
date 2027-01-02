@@ -50,8 +50,8 @@ jobs:
         id: ios_build
         run: |
           flutter build ios --release --no-codesign \
-            --dart-define=SUPABASE_URL=https://bwbzcohfordgshszwggg.supabase.co \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_KPmDCuxLiJzG9x0MBRPrcg_zvlCvpEz
+            --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }} \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - name: Publish iOS build summary
         if: always()
         run: |
