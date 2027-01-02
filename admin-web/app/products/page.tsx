@@ -82,7 +82,7 @@ function ProductsContent() {
     <main className="catalog-page">
       <header className="catalog-header">
         <a href="/" className="catalog-brand">Workly Mart</a>
-        <a href="/cart" className="catalog-cart">Cart</a>
+        <nav className="catalog-nav"><a href="/wishlist">Wishlist</a><a href="/cart" className="catalog-cart">Cart</a></nav>
       </header>
       <section className="catalog-intro">
         <p className="catalog-eyebrow">WORKLY INDIA MARKETPLACE</p>
