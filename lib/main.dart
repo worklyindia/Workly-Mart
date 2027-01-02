@@ -353,8 +353,8 @@ class ProductDetailsPage extends StatefulWidget {
   @override State<ProductDetailsPage> createState()=>_ProductDetailsPageState();
 }
 class _ProductDetailsPageState extends State<ProductDetailsPage>{
-  bool favorite=false,loading=true,saving=false,favoriteSaving=false,canReview=false,sellerFollowed=false,followBusy=false;
-  int sellerFollowers=0;
+  bool favorite=false,loading=true,saving=false,favoriteSaving=false,canReview=false;
+  String? reviewOrderItemId;
   List<Map<String,dynamic>> reviews=[];
   List<Map<String,dynamic>> productOrders=[];
   int rating=5;
@@ -364,20 +364,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
   Future<void> _load()async{
     if(!supabaseConfigured||widget.product.id==null){setState(()=>loading=false);return;}
     try{
-      final rows=await Supabase.instance.client.from('product_reviews').select('id,rating,review_text,created_at').eq('product_id',widget.product.id!).order('created_at',ascending:false);
+      final rows=await Supabase.instance.client.from('product_reviews').select('id,rating,review_text,created_at,order_item_id').eq('product_id',widget.product.id!).order('created_at',ascending:false);
       final user=Supabase.instance.client.auth.currentUser;
       var isFav=false;
-      var isSellerFollowed=false;
-      var followerCount=0;
       if(user!=null){
         final fav=await Supabase.instance.client.from('product_favorites').select('product_id').eq('user_id',user.id).eq('product_id',widget.product.id!).maybeSingle();
         isFav=fav!=null;
-        if(widget.product.sellerId!=null){
-          try{
-            final follow=await Supabase.instance.client.from('seller_follows').select('seller_id').eq('follower_id',user.id).eq('seller_id',widget.product.sellerId!).maybeSingle();
-            isSellerFollowed=follow!=null;
-          }catch(_){ }
-        }
         final customerOrders=await Supabase.instance.client.from('orders')
           .select('id,status,created_at,delivery_assignments(id,status,proof_note,delivery_partner_profiles(full_name,phone))')
           .eq('customer_id',user.id).order('created_at',ascending:false);
@@ -385,16 +377,22 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
         if(orderIds.isNotEmpty){
           final purchased=await Supabase.instance.client.from('order_items')
             .select('id,order_id').eq('product_id',widget.product.id!).inFilter('order_id',orderIds);
-          canReview=purchased.isNotEmpty;
           final purchasedIds=purchased.map((item)=>item['order_id'].toString()).toSet();
           productOrders=List<Map<String,dynamic>>.from(customerOrders
             .where((order)=>purchasedIds.contains(order['id'].toString())));
+          final deliveredOrderIds=customerOrders
+            .where((order)=>order['status'].toString().toLowerCase()=='delivered')
+            .map((order)=>order['id']).toList();
+          if(deliveredOrderIds.isNotEmpty){
+            final deliveredItems=await Supabase.instance.client.from('order_items')
+              .select('id,order_id').eq('product_id',widget.product.id!)
+              .inFilter('order_id',deliveredOrderIds).order('id');
+            canReview=deliveredItems.isNotEmpty;
+            reviewOrderItemId=deliveredItems.isNotEmpty?deliveredItems.first['id'].toString():null;
+          }
         }
       }
-      if(widget.product.sellerId!=null){
-        try{final count=await Supabase.instance.client.rpc('get_seller_follower_count',params:{'p_seller_id':widget.product.sellerId});followerCount=(count as num).toInt();}catch(_){ }
-      }
-      if(mounted)setState((){reviews=List<Map<String,dynamic>>.from(rows);favorite=isFav;sellerFollowed=isSellerFollowed;sellerFollowers=followerCount;loading=false;});
+      if(mounted)setState((){reviews=List<Map<String,dynamic>>.from(rows);favorite=isFav;loading=false;});
     }catch(e){if(mounted)setState(()=>loading=false);}
   }
   Future<void> _toggleFavorite()async{
@@ -409,23 +407,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
     }catch(e){if(mounted){setState(()=>favorite=!next);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not update favourites: $e')));}}
     finally{if(mounted)setState(()=>favoriteSaving=false);}
   }
-  Future<void> _toggleSellerFollow()async{
-    final user=Supabase.instance.client.auth.currentUser;
-    final sellerId=widget.product.sellerId;
-    if(user==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Sign in to follow this seller.')));return;}
-    if(sellerId==null||followBusy)return;
-    final next=!sellerFollowed;
-    setState(()=>followBusy=true);
-    try{
-      final follows=Supabase.instance.client.from('seller_follows');
-      if(next){await follows.insert({'follower_id':user.id,'seller_id':sellerId});}
-      else{await follows.delete().eq('follower_id',user.id).eq('seller_id',sellerId);}
-      final count=await Supabase.instance.client.rpc('get_seller_follower_count',params:{'p_seller_id':sellerId});
-      if(mounted)setState(()=>sellerFollowers=(count as num).toInt());
-      if(mounted)setState(()=>sellerFollowed=next);
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not update seller follow: $e')));}
-    finally{if(mounted)setState(()=>followBusy=false);}
-  }
   Future<void> _submitReview()async{
     if(saving)return;
     final user=Supabase.instance.client.auth.currentUser;
@@ -433,9 +414,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
     if(reviewText.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Write a short review first.')));return;}
     setState(()=>saving=true);
     try{
+      final orderItemId=reviewOrderItemId;
+      if(orderItemId==null)throw StateError('A delivered order item is required to review this product.');
       await Supabase.instance.client.from('product_reviews').upsert({
-        'product_id':widget.product.id,'customer_id':user.id,'rating':rating,'review_text':reviewText.text.trim()
-      },onConflict:'product_id,customer_id');
+        'order_item_id':orderItemId,'product_id':widget.product.id,'customer_id':user.id,
+        'rating':rating,'review_text':reviewText.text.trim()
+      },onConflict:'order_item_id');
       reviewText.clear();await _load();
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Review saved.')));
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Review could not be saved. Only customers who purchased this product can review it. $e')));}
@@ -547,9 +531,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
             Text(p.sellerName??'Verified seller',style:const TextStyle(fontWeight:FontWeight.w800)),
             if(p.sellerDistrict!=null)Text(p.sellerDistrict!,style:Theme.of(context).textTheme.bodySmall),
           ])),
-          if(p.sellerId!=null)TextButton.icon(onPressed:followBusy?null:_toggleSellerFollow,icon:Icon(sellerFollowed?Icons.favorite:Icons.favorite_border,size:17),label:Text(followBusy?'...':sellerFollowed?'Following':'Follow')),
+          if(p.sellerId!=null)TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>SellerStorefrontPage(sellerId:p.sellerId!))),icon:const Icon(Icons.storefront_outlined,size:17),label:const Text('Visit store')),
         ])),
-        if(p.sellerId!=null)Padding(padding:const EdgeInsets.only(left:44,top:2),child:Text('$sellerFollowers followers',style:Theme.of(context).textTheme.bodySmall)),
           ]),
         ),
         if(productOrders.isNotEmpty)...[
@@ -591,7 +574,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
         if(loading)const Padding(padding:EdgeInsets.all(WorklySpace.x4),child:Center(child:CircularProgressIndicator())),
         if(!loading&&reviews.isEmpty)const Padding(padding:EdgeInsets.symmetric(vertical:14),child:Text('No reviews yet. Be the first verified buyer to share feedback.')),
         ...reviews.map((r)=>ListTile(contentPadding:EdgeInsets.zero,leading:const CircleAvatar(child:Icon(Icons.person_outline)),
-          title:const Text('Verified customer'),subtitle:Text(r['review_text']?.toString()??''),
+          title:Text(r['order_item_id']!=null?'Verified buyer':'Customer review'),subtitle:Text(r['review_text']?.toString()??''),
           trailing:Text('★ '+r['rating'].toString(),style:const TextStyle(fontWeight:FontWeight.w900,color:Color(0xFFB77900))))),
         if(supabaseConfigured&&p.id!=null)...[
           const Divider(height:30),
@@ -622,6 +605,60 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
       ]),
     )),
   );
+  }
+}
+
+
+class SellerStorefrontPage extends StatefulWidget {
+  const SellerStorefrontPage({super.key,required this.sellerId});
+  final String sellerId;
+  @override State<SellerStorefrontPage> createState()=>_SellerStorefrontPageState();
+}
+class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
+  bool loading=true;
+  String storeName='Seller Store',district='',logoUrl='',error='';
+  List<FarmProduct> products=[];
+  @override void initState(){super.initState();_load();}
+  Future<void> _load()async{
+    try{
+      final db=Supabase.instance.client;
+      final seller=await db.from('seller_profiles').select('store_name,district,logo_url').eq('id',widget.sellerId).maybeSingle();
+      if(seller==null)throw Exception('This seller storefront is unavailable.');
+      final rows=await db.from('products').select('id,seller_id,name,description,price,unit,available_quantity,image_paths,video_url,discount_percent,categories(name),seller_profiles(store_name,district,logo_url)').eq('seller_id',widget.sellerId).eq('status','active').gt('available_quantity',0).order('created_at',ascending:false).limit(60);
+      if(!mounted)return;
+      setState((){storeName=(seller['store_name']??'Seller Store').toString();district=(seller['district']??'').toString();logoUrl=(seller['logo_url']??'').toString();products=rows.map((r)=>FarmProduct.fromMap(r)).toList();loading=false;});
+    }catch(e){if(mounted)setState((){error=e.toString();loading=false;});}
+  }
+  Future<void> _add(FarmProduct product)async{
+    final user=Supabase.instance.client.auth.currentUser;
+    if(user==null||product.id==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Sign in to add products to your cart.')));return;}
+    try{
+      final db=Supabase.instance.client;
+      final existing=await db.from('cart_items').select('id,quantity').eq('user_id',user.id).eq('product_id',product.id!).maybeSingle();
+      final quantity=((existing?['quantity'] as num?)??0).toInt()+1;
+      if(product.availableQuantity!=null&&quantity>product.availableQuantity!.toInt())throw Exception('You have reached the available stock limit.');
+      if(existing==null){await db.from('cart_items').insert({'user_id':user.id,'product_id':product.id,'quantity':quantity});}
+      else{await db.from('cart_items').update({'quantity':quantity}).eq('id',existing['id']);}
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Added to cart.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not update cart: $e')));}
+  }
+  @override Widget build(BuildContext context){
+    final colors=Theme.of(context).colorScheme;
+    return Scaffold(backgroundColor:const Color(0xFFF1F3F6),appBar:AppBar(title:const Text('Seller storefront'),actions:[IconButton(onPressed:_load,tooltip:'Refresh',icon:const Icon(Icons.refresh))]),body:loading?const Center(child:CircularProgressIndicator()):error.isNotEmpty?Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(error))):RefreshIndicator(onRefresh:_load,child:CustomScrollView(slivers:[
+      SliverToBoxAdapter(child:Container(color:colors.surface,padding:const EdgeInsets.all(18),child:Row(children:[
+        logoUrl.isNotEmpty?WorklyNetworkAvatar(url:logoUrl,radius:30,semanticLabel:'$storeName store logo',fallbackIcon:Icons.storefront):const CircleAvatar(radius:30,child:Icon(Icons.storefront,size:28)),
+        const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(storeName,style:const TextStyle(fontSize:21,fontWeight:FontWeight.w900)),if(district.isNotEmpty)Text(district,style:TextStyle(color:colors.onSurfaceVariant)),Text('${products.length} active products',style:TextStyle(color:colors.onSurfaceVariant,fontSize:12))])),
+      ]))),
+      if(products.isEmpty)const SliverFillRemaining(hasScrollBody:false,child:Center(child:Text('No active products available from this seller yet.')))
+      else SliverPadding(padding:const EdgeInsets.all(12),sliver:SliverGrid.builder(gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,mainAxisSpacing:10,crossAxisSpacing:10,childAspectRatio:.68),itemCount:products.length,itemBuilder:(context,index){final p=products[index];return Card(clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>ProductDetailsPage(product:p,onAdd:()=>_add(p)))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Expanded(child:Padding(padding:const EdgeInsets.all(8),child:p.imageUrl!=null?WorklyNetworkImage(url:p.imageUrl!,aspectRatio:WorklyImageRatio.thumbnail,semanticLabel:p.name,radius:WorklyRadius.control):Center(child:Text(p.emoji,style:const TextStyle(fontSize:36))))),
+        Padding(padding:const EdgeInsets.fromLTRB(10,2,10,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(p.name,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w800)),
+          const SizedBox(height:4),Text('₹${(p.discountPercent>0?p.price*(1-p.discountPercent/100):p.price).toStringAsFixed(0)} / ${p.unit}',style:TextStyle(color:colors.primary,fontWeight:FontWeight.w900)),
+          Text('View product',style:TextStyle(color:colors.onSurfaceVariant,fontSize:12)),
+        ])),
+      ])));})),
+    ])));
   }
 }
 

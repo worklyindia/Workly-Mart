@@ -31,6 +31,8 @@ function ProductsContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [category, setCategory] = useState(params.get("category") ?? "");
+  const [sortBy, setSortBy] = useState("newest");
+  const [inStockOnly, setInStockOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -61,19 +63,26 @@ function ProductsContent() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const visible = products.filter((product) => {
+  const filtered = products.filter((product) => {
     const term = query.trim().toLowerCase();
     const matchesText = !term || [product.name, product.description, product.seller_profiles_public?.store_name, product.categories?.name]
       .join(" ").toLowerCase().includes(term);
     const selectedCategory = categories.find((item) => item.id === category || item.slug === category || item.name.toLowerCase() === category.toLowerCase());
-    return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category));
+    return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category))
+      && (!inStockOnly || Number(product.available_quantity) > 0);
+  });
+  const visible = [...filtered].sort((a, b) => {
+    if (sortBy === "price-low") return effectivePrice(a) - effectivePrice(b);
+    if (sortBy === "price-high") return effectivePrice(b) - effectivePrice(a);
+    if (sortBy === "discount") return effectiveDiscount(b) - effectiveDiscount(a);
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 
   return (
     <main className="catalog-page">
       <header className="catalog-header">
         <a href="/" className="catalog-brand">Workly Mart</a>
-        <a href="/cart" className="catalog-cart">Cart</a>
+        <nav className="catalog-nav"><a href="/wishlist">Wishlist</a><a href="/cart" className="catalog-cart">Cart</a></nav>
       </header>
       <section className="catalog-intro">
         <p className="catalog-eyebrow">WORKLY INDIA MARKETPLACE</p>
@@ -92,7 +101,21 @@ function ProductsContent() {
             {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
+        <label className="catalog-search">
+          <span>Sort by</span>
+          <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+            <option value="newest">Newest first</option>
+            <option value="price-low">Price: low to high</option>
+            <option value="price-high">Price: high to low</option>
+            <option value="discount">Biggest discount</option>
+          </select>
+        </label>
+        <label className="catalog-filter-check">
+          <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
+          <span>Show in-stock products only</span>
+        </label>
       </section>
+      <p className="catalog-results-count">{visible.length} product{visible.length === 1 ? "" : "s"} found</p>
       {loading ? <p className="catalog-state">Loading products…</p> : error ? <p className="catalog-state catalog-error">{error}</p> : visible.length === 0 ? <p className="catalog-state">No active products match your search.</p> : (
         <section className="catalog-grid" aria-label="Products">
           {visible.map((product) => (
