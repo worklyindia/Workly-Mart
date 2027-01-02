@@ -1,13 +1,13 @@
 # Workly Mart
 
-India-focused agricultural marketplace by Workly India. Independently implemented; Revos is used as a visual/feature reference only. No third-party proprietary source or assets are copied.
+India-focused multi-vendor marketplace by Workly India. Customer storefront and Flutter shopping experience use a Flipkart-inspired blue/yellow layout; Workly Mart retains its own brand, Supabase backend and business workflows. The MIT-licensed Flipkart MERN project is used as a feature/layout reference. Flutter and React customer/seller references without an explicit repository license are used only as visual/feature references; their source code and proprietary assets are not copied.
 
 ## Current modules
-- Revos-inspired Flutter marketplace storefront (custom implementation): promotional hero, category discovery, search, product grid, product details, wishlist, and cart/account/order navigation.
+- Flipkart-inspired Flutter marketplace storefront (custom implementation): blue/yellow top bar, search, category strip, promotional hero, product cards, wishlist, cart, bottom navigation, orders and account navigation.
 - Product reviews with server-enforced purchase checks and customer-owned favourites (migration 013).
-- Existing Supabase-backed customer storefront, categories, search, Supabase Auth, cart, COD checkout and order history retained.
-- Seller onboarding, product listings, product image upload and seller-wise order fulfilment.
-- In-app Admin Moderation for seller applications, marketplace operations, payments, refunds and delivery dispatch.
+- Responsive Flipkart-style customer website with category discovery, search, sort and price filters, promotional deals, product detail, customer-owned wishlist, cart, COD checkout and order history; existing Supabase-backed data flows retained.
+- Seller workspace with onboarding, products, image upload, inventory, scheduled discounts, seller-wise orders, wallet and payout workflows.
+- Admin web dashboard for customers, seller approvals, product moderation, orders, payments, returns, commissions, promotions and payouts; Flutter admin moderation workflows retained.
 - Delivery partner onboarding, dispatch queue, foreground GPS updates, and photo + recipient signature proof.
 - Customer order screen subscribes to live delivery coordinates and can open the point in Google Maps.
 - Supabase schema for Razorpay payment intents, webhook transaction records, returns/refunds, live GPS and proof-of-delivery.

@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { effectiveDiscount, effectivePrice } from "@/lib/pricing";
+import FavoriteButton from "../favorite-button";
 
 type Product = {
   id: string;
@@ -31,6 +32,9 @@ function ProductsContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [category, setCategory] = useState(params.get("category") ?? "");
+  const [sort, setSort] = useState("latest");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -66,14 +70,17 @@ function ProductsContent() {
     const matchesText = !term || [product.name, product.description, product.seller_profiles_public?.store_name, product.categories?.name]
       .join(" ").toLowerCase().includes(term);
     const selectedCategory = categories.find((item) => item.id === category || item.slug === category || item.name.toLowerCase() === category.toLowerCase());
-    return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category));
+    const price = effectivePrice(product);
+    return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category)) && (!minPrice || price >= Number(minPrice)) && (!maxPrice || price <= Number(maxPrice));
   });
+
+  const sortedVisible = [...visible].sort((a, b) => sort === "price-low" ? effectivePrice(a) - effectivePrice(b) : sort === "price-high" ? effectivePrice(b) - effectivePrice(a) : sort === "discount" ? effectiveDiscount(b) - effectiveDiscount(a) : new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
   return (
     <main className="catalog-page">
       <header className="catalog-header">
         <a href="/" className="catalog-brand">Workly Mart</a>
-        <a href="/cart" className="catalog-cart">Cart</a>
+        <nav className="catalog-nav"><a href="/auth">Login</a><a href="/orders">Orders</a><a href="/wishlist">♡ Wishlist</a><a href="/cart">🛒 Cart</a></nav>
       </header>
       <section className="catalog-intro">
         <p className="catalog-eyebrow">WORKLY INDIA MARKETPLACE</p>
@@ -92,12 +99,15 @@ function ProductsContent() {
             {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
+        <label className="catalog-search"><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="latest">Newest first</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="discount">Biggest discount</option></select></label>
+        <label className="catalog-search"><span>Minimum price (₹)</span><input type="number" min="0" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} placeholder="0"/></label>
+        <label className="catalog-search"><span>Maximum price (₹)</span><input type="number" min="0" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} placeholder="No limit"/></label>
       </section>
-      {loading ? <p className="catalog-state">Loading products…</p> : error ? <p className="catalog-state catalog-error">{error}</p> : visible.length === 0 ? <p className="catalog-state">No active products match your search.</p> : (
+      {loading ? <p className="catalog-state">Loading products…</p> : error ? <p className="catalog-state catalog-error">{error}</p> : sortedVisible.length === 0 ? <p className="catalog-state">No active products match your search.</p> : (
         <section className="catalog-grid" aria-label="Products">
-          {visible.map((product) => (
+          {sortedVisible.map((product) => (
             <article className="catalog-card" key={product.id}>
-              <div className="catalog-placeholder" aria-hidden="true">{product.image_paths?.[0]?<Image src={createClient().storage.from("product-images").getPublicUrl(product.image_paths[0]).data.publicUrl} alt={product.name} width={320} height={180} unoptimized className="market-product-image"/>:"WM"}</div>
+              <div className="catalog-placeholder catalog-image-wrap">{product.image_paths?.[0]?<Image src={createClient().storage.from("product-images").getPublicUrl(product.image_paths[0]).data.publicUrl} alt={product.name} width={320} height={180} unoptimized className="market-product-image"/>:"WM"}<FavoriteButton productId={product.id} compact/></div>
               <p className="catalog-category">{product.categories?.name ?? "Marketplace"}</p>
               <h2>{product.name}</h2>
               <p className="catalog-seller">{product.seller_profiles_public?.store_name ?? "Verified seller"}</p>

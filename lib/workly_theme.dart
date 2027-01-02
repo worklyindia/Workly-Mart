@@ -1,29 +1,28 @@
 import 'package:flutter/material.dart';
 
-/// Workly Mart's signature visual system: confident forest green, fresh
-/// market-lime accents and warm neutral surfaces. Keep semantic colors shared
-/// so customer, seller and admin screens remain visually consistent.
+/// Workly Mart's Flipkart-inspired blue/yellow marketplace visual system.
+/// Shared tokens keep customer, seller and admin screens visually consistent.
 abstract final class WorklyColors {
-  static const brand = Color(0xFF146B45);
-  static const brandDeep = Color(0xFF0D5134);
-  static const brandSoft = Color(0xFFB8E6C9);
-  static const accent = Color(0xFFD7F36A);
-  static const lightBackground = Color(0xFFF7F8F4);
+  static const brand = Color(0xFF2874F0);
+  static const brandDeep = Color(0xFF1558B0);
+  static const brandSoft = Color(0xFFBBD5FF);
+  static const accent = Color(0xFFFFE11B);
+  static const lightBackground = Color(0xFFF1F3F6);
   static const darkBackground = Color(0xFF101512);
   static const lightSurface = Color(0xFFFFFFFF);
   static const darkSurface = Color(0xFF19211C);
-  static const lightSurfaceRaised = Color(0xFFEEF2EC);
+  static const lightSurfaceRaised = Color(0xFFF5F7FA);
   static const darkSurfaceRaised = Color(0xFF242E27);
-  static const lightText = Color(0xFF17231B);
-  static const lightTextSecondary = Color(0xFF657268);
+  static const lightText = Color(0xFF212121);
+  static const lightTextSecondary = Color(0xFF878787);
   static const darkText = Color(0xFFF3F6F1);
   static const darkTextSecondary = Color(0xFFB4C0B6);
-  static const lightBorder = Color(0xFFDCE4DB);
-  static const darkBorder = Color(0xFF3A493E);
-  static const lightFocus = Color(0xFF0D5134);
-  static const darkFocus = Color(0xFF9BDDAD);
-  static const lightSuccess = Color(0xFF146B45);
-  static const darkSuccess = Color(0xFF9BDDAD);
+  static const lightBorder = Color(0xFFE0E0E0);
+  static const darkBorder = Color(0xFF3B4654);
+  static const lightFocus = Color(0xFF1558B0);
+  static const darkFocus = Color(0xFF8AB4F8);
+  static const lightSuccess = Color(0xFF2874F0);
+  static const darkSuccess = Color(0xFF8AB4F8);
   static const lightWarning = Color(0xFF936000);
   static const darkWarning = Color(0xFFFFD58A);
   static const lightError = Color(0xFFB3261E);
@@ -32,11 +31,11 @@ abstract final class WorklyColors {
 
 /// Shared corner radii. Stronger rounding is reserved for featured surfaces.
 abstract final class WorklyRadius {
-  static const double small = 8;
-  static const double control = 13;
-  static const double card = 18;
-  static const double featured = 22;
-  static const double image = 14;
+  static const double small = 2;
+  static const double control = 4;
+  static const double card = 4;
+  static const double featured = 4;
+  static const double image = 4;
 }
 
 /// Aspect ratios are defined by the role of the media, not by source shape.
@@ -109,12 +108,12 @@ abstract final class WorklyTheme {
         labelLarge: baseText.labelLarge?.copyWith(fontWeight: FontWeight.w700),
       ).apply(bodyColor: text, displayColor: text),
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: text,
+        backgroundColor: WorklyColors.brand,
+        foregroundColor: Colors.white,
         elevation: WorklyElevation.flat,
         centerTitle: false,
         scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(color: text, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.35),
+        titleTextStyle: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.35),
       ),
       cardTheme: CardThemeData(
         color: surface,
@@ -175,7 +174,7 @@ abstract final class WorklyTheme {
         height: 70,
         elevation: WorklyElevation.overlay,
         backgroundColor: surface,
-        indicatorColor: isDark ? const Color(0xFF294B34) : const Color(0xFFE4F3E7),
+        indicatorColor: isDark ? const Color(0xFF263B5A) : const Color(0xFFEAF2FF),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
           fontSize: 11,
