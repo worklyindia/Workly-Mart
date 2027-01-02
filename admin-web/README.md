@@ -23,7 +23,8 @@ Only the publishable/anon key belongs in browser configuration. Never put the Su
 - Seller application, approved-seller product submission with product-image storage, listings, inventory and seller-wise fulfilment at `/seller`.
 - Seller wallet ledger, bank account management and withdrawal requests at `/seller/wallet`.
 - Admin seller/product moderation, recent orders and seller payout review at `/admin` and `/admin/withdrawals`.
-- Web CI runs TypeScript validation and a Next.js production build.
+- Web CI runs TypeScript validation, ESLint and a Next.js production build.
+- Android CI runs Flutter analysis/tests and builds a signed APK when the repository signing secrets are configured. A separate macOS workflow validates an unsigned iOS release build; App Store/TestFlight distribution still needs Apple signing.
 
 ## Deliberately not enabled yet
 
