@@ -2,7 +2,8 @@
 import {FormEvent,useCallback,useEffect,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {createClient} from "@/lib/supabase/client";\nimport {effectivePrice} from "@/lib/pricing";
+import {createClient} from "@/lib/supabase/client";
+import {effectivePrice} from "@/lib/pricing";
 type Address={name:string;phone:string;address:string;city:string;state:string;pincode:string};
 type Quote={quote_id:string;expires_at:string;customer_delivery_fee:number;total_courier_estimate:number};
 export default function CheckoutPage(){
