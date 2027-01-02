@@ -14,6 +14,7 @@ type PortalState = {
 const destinations = [
   { href: "/products", title: "Browse marketplace", detail: "Discover products, search categories and compare listings.", roles: ["customer", "seller", "admin"] },
   { href: "/cart", title: "Shopping cart", detail: "Review items and continue to checkout.", roles: ["customer", "seller", "admin"] },
+  { href: "/wishlist", title: "Wishlist", detail: "Keep products saved for your next visit.", roles: ["customer", "seller", "admin"] },
   { href: "/orders", title: "My orders", detail: "Review purchases, delivery progress and order details.", roles: ["customer", "seller", "admin"] },
   { href: "/seller", title: "Seller workspace", detail: "Apply to sell or manage products, stock and fulfilment.", roles: ["customer", "seller", "admin"] },
   { href: "/seller/wallet", title: "Seller wallet", detail: "View seller balance, settlement and payout activity.", roles: ["seller", "admin"] },
