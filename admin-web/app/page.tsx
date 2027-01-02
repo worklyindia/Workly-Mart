@@ -6,7 +6,7 @@ import {createClient} from "@/lib/supabase/client";
 import {effectiveDiscount,effectivePrice} from "@/lib/pricing";
 
 type Category={id:string;name:string;slug:string};
-type Product={id:string;name:string;description:string|null;price:number;unit:string;available_quantity:number;image_paths:string[];discount_percent:number|null;discount_starts_at:string|null;discount_ends_at:string|null;created_at:string;categories:{name:string}|null;seller_profiles:{store_name:string}|null};
+type Product={id:string;name:string;description:string|null;price:number;unit:string;available_quantity:number;image_paths:string[];discount_percent:number|null;discount_starts_at:string|null;discount_ends_at:string|null;created_at:string;categories:{name:string}|null;seller_profiles_public:{store_name:string}|null};
 export default function HomePage(){
  const [categories,setCategories]=useState<Category[]>([]);
  const [products,setProducts]=useState<Product[]>([]);
