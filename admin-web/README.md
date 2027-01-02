@@ -19,7 +19,8 @@ Only the publishable/anon key belongs in browser configuration. Never put the Su
 - Supabase email/password sign-in and registration at `/auth`.
 - Checkout for eligible Cash on Delivery orders: obtains a live Shiprocket quote using `shiprocket-rate-quote`, then submits through the authenticated, idempotent `place-order` Edge Function. Stock, quote expiry, cart snapshot, customer identity and COD restrictions remain enforced by the existing database/Edge Function.
 - Customer order history and order detail pages at `/orders`, with Shiprocket tracking timeline and return-request submission where eligible.
-- Seller application, approved-seller product submission, product listing and per-seller fulfilment status updates at `/seller`.
+- Seller application, approved-seller product submission with public product-image storage, product listing and per-seller fulfilment status updates at `/seller`.
+- Seller wallet ledger, bank details and withdrawal requests at `/seller/wallet`; admin payout review with UTR capture at `/admin/withdrawals`.
 - Role-checked admin dashboard at `/admin` for seller application and product moderation plus recent orders.
 - CI type-check and production build workflow.
 
