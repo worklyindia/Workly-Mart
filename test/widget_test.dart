@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workly_farm/main.dart';
 import 'package:workly_farm/faq_page.dart';
 import 'package:workly_farm/legal_pages.dart';
@@ -17,6 +18,7 @@ void _dumpLayoutFailure(Object? exception, String label) {
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
     await Supabase.initialize(url: supabaseUrl, publishableKey: supabasePublishableKey);
   });
   const viewports = <Size>[
