@@ -205,9 +205,7 @@ jobs:
         run: |
           for attempt in 1 2 3 4; do
             echo "Android release build attempt ${attempt}/4"
-            if flutter build apk --release --build-name "0.2.${GITHUB_RUN_NUMBER}" --build-number "$GITHUB_RUN_NUMBER" \
-              --dart-define=SUPABASE_URL=https://bwbzcohfordgshszwggg.supabase.co \
-              --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_KPmDCuxLiJzG9x0MBRPrcg_zvlCvpEz; then
+            if flutter build apk --release --build-name "0.2.${GITHUB_RUN_NUMBER}" --build-number "$GITHUB_RUN_NUMBER"; then
               exit 0
             fi
             if [ "$attempt" -lt 4 ]; then

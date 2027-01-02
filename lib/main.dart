@@ -21,8 +21,8 @@ import 'workly_skeleton.dart';
 import 'admin_product_management_page.dart' show AdminProductManagementPage;
 import 'admin_shared_cost_settings.dart';
 
-const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+const supabaseUrl = String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://bwbzcohfordgshszwggg.supabase.co');
+const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY', defaultValue: 'sb_publishable_KPmDCuxLiJzG9x0MBRPrcg_zvlCvpEz');
 bool get supabaseConfigured => supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 
 Future<void> main() async {
@@ -2137,6 +2137,7 @@ class _MoreAccountHubState extends State<_MoreAccountHub>{
         _option(Icons.inventory_2_outlined,'Product Management',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminProductManagementPage()))),
         _option(Icons.calculate_outlined,'Shared Cost Settings',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminSharedCostSettingsPage()))),
         _option(Icons.account_balance_outlined,'Wallet Withdrawals',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminCustomerWalletWithdrawalsPage()))),
+        _option(Icons.account_balance_wallet_outlined,'Seller Wallet Payouts',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminSellerWalletWithdrawalsPage()))),
         _option(Icons.currency_rupee,'Return Refunds',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminCustomerRefundsPage()))),
         _option(Icons.cancel_schedule_send_outlined,'Order Cancellations',()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const AdminOrderCancellationsPage()))),
       ],
