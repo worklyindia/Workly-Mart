@@ -174,3 +174,51 @@ button, input { font: inherit; }
  .storefront-section-head h2{font-size:18px}
 }
 @media(max-width:380px){.storefront-section .catalog-grid{grid-template-columns:1fr}.storefront-nav nav{font-size:13px}}
+
+
+/* Marketplace seller + admin workspace polish */
+.catalog-page{min-height:100vh;background:#f1f3f6}
+.catalog-header{background:#2874f0;color:#fff;border-radius:0;box-shadow:0 2px 8px rgba(18,45,88,.1)}
+.catalog-header .catalog-brand,.catalog-header .catalog-nav a{color:#fff}
+.catalog-header .catalog-nav a:hover{color:#ffe500}
+.catalog-intro{max-width:1240px;margin:22px auto 16px;padding:24px 26px;background:#fff;border:1px solid #edf0f5;border-radius:4px}
+.catalog-intro .catalog-eyebrow{color:#2874f0}
+.catalog-intro h1{color:#172b4d;letter-spacing:-.8px}
+.catalog-intro>p:last-child{color:#64748b}
+.seller-overview,.seller-overview>*{border-radius:4px}
+.seller-overview:first-child{background:#fff;border:1px solid #e7ebf0;box-shadow:none;align-items:center}
+.seller-overview:first-child h2{color:#172b4d;font-size:22px}
+.seller-overview.seller-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+.seller-kpi-grid>article,.admin-metrics>article{border:1px solid #e7ebf0;border-radius:4px;background:#fff;box-shadow:none}
+.seller-kpi-grid strong,.admin-metrics strong{color:#2874f0}
+.seller-section,.seller-form{border:1px solid #e7ebf0;border-radius:4px;box-shadow:none;background:#fff}
+.seller-section>h2,.seller-form>h2{color:#172b4d}
+.seller-form,.seller-product-form{border-radius:4px;border-color:#edf0f5;background:#fff}
+.seller-product-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seller-product-form>label:nth-child(1),.seller-product-form>label:nth-child(3),.seller-product-form>label:nth-child(7),.seller-product-form>button{grid-column:1/-1}
+.seller-product-form .catalog-search{display:grid;gap:7px;color:#475569;font-size:13px;font-weight:700}
+.seller-product-form input,.seller-product-form select,.seller-product-form textarea,.seller-section input,.seller-section select{border-radius:3px;border-color:#d8dee8;background:#fff}
+.seller-product-form input:focus,.seller-product-form select:focus,.seller-product-form textarea:focus,.seller-section input:focus,.seller-section select:focus{outline:2px solid #9bbcf8;border-color:#2874f0}
+.seller-form .catalog-view,.seller-product-form .catalog-view,.seller-section .catalog-view{background:#2874f0;color:#fff;border:0;border-radius:3px;min-height:44px}
+.seller-product-list>article,.admin-review-card,.order-card{border-radius:4px;border-color:#e7ebf0;background:#fff}
+.seller-product-list>article{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.seller-product-list>article>div:first-child{min-width:0;flex:1}
+.seller-product-list strong,.admin-review-card strong{color:#172b4d}
+.seller-product-list .catalog-secondary{border-radius:3px;color:#2874f0;border-color:#b8cdf4}
+.order-status{border-radius:3px;background:#edf4ff;color:#245eb8}
+.admin-review-actions button,.admin-actions button,.seller-product-list button{border-radius:3px}
+.admin-review-actions button:first-child,.admin-actions button:first-child{background:#2874f0;border-color:#2874f0}
+.admin-review-actions .admin-reject,.admin-actions .admin-reject{background:#fff5f4;color:#b42318;border-color:#f3c7c3}
+.admin-review-card{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.admin-review-card>div:first-child{min-width:0}
+.admin-review-card select,.order-card select{min-height:40px;padding:8px 10px;border:1px solid #d8dee8;border-radius:3px;background:#fff;color:#172b4d}
+.account-layout>.seller-section{border-radius:4px}
+.account-form input{border-radius:3px;border-color:#d8dee8}
+.account-form .catalog-view{background:#2874f0;border-radius:3px}
+@media(max-width:760px){
+ .catalog-intro{margin:12px;padding:18px}
+ .seller-product-form{grid-template-columns:1fr}
+ .seller-product-form>label,.seller-product-form>button{grid-column:auto}
+ .admin-review-card{grid-template-columns:1fr}
+ .seller-overview.seller-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
