@@ -648,7 +648,8 @@ class SellerStorefrontPage extends StatefulWidget {
   @override State<SellerStorefrontPage> createState()=>_SellerStorefrontPageState();
 }
 class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
-  bool loading=true;
+  bool loading=true,following=false,followBusy=false;
+  int followerCount=0;
   String storeName='Seller Store',district='',logoUrl='',error='';
   List<FarmProduct> products=[];
   @override void initState(){super.initState();_load();}
@@ -658,9 +659,28 @@ class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
       final seller=await db.from('seller_profiles').select('store_name,district,logo_url').eq('id',widget.sellerId).maybeSingle();
       if(seller==null)throw Exception('This seller storefront is unavailable.');
       final rows=await db.from('products').select('id,seller_id,name,description,price,unit,available_quantity,image_paths,video_url,discount_percent,categories(name),seller_profiles(store_name,district,logo_url)').eq('seller_id',widget.sellerId).eq('status','active').gt('available_quantity',0).order('created_at',ascending:false).limit(60);
+      var isFollowing=false;
+      final user=db.auth.currentUser;
+      if(user!=null){try{final follow=await db.from('seller_follows').select('seller_id').eq('follower_id',user.id).eq('seller_id',widget.sellerId).maybeSingle();isFollowing=follow!=null;}catch(_){ }}
+      var followers=0;
+      try{final count=await db.rpc('get_seller_follower_count',params:{'p_seller_id':widget.sellerId});followers=(count as num).toInt();}catch(_){ }
       if(!mounted)return;
-      setState((){storeName=(seller['store_name']??'Seller Store').toString();district=(seller['district']??'').toString();logoUrl=(seller['logo_url']??'').toString();products=rows.map((r)=>FarmProduct.fromMap(r)).toList();loading=false;});
+      setState((){storeName=(seller['store_name']??'Seller Store').toString();district=(seller['district']??'').toString();logoUrl=(seller['logo_url']??'').toString();products=rows.map((r)=>FarmProduct.fromMap(r)).toList();following=isFollowing;followerCount=followers;loading=false;});
     }catch(e){if(mounted)setState((){error=e.toString();loading=false;});}
+  }
+  Future<void> _toggleFollow()async{
+    final db=Supabase.instance.client;
+    final user=db.auth.currentUser;
+    if(user==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Sign in to follow this seller.')));return;}
+    if(followBusy)return;
+    setState(()=>followBusy=true);
+    try{
+      if(following){await db.from('seller_follows').delete().eq('follower_id',user.id).eq('seller_id',widget.sellerId);}
+      else{await db.from('seller_follows').insert({'follower_id':user.id,'seller_id':widget.sellerId});}
+      final count=await db.rpc('get_seller_follower_count',params:{'p_seller_id':widget.sellerId});
+      if(mounted)setState(()=>{following=!following;followerCount=(count as num).toInt();});
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not update seller follow: $e')));}
+    finally{if(mounted)setState(()=>followBusy=false);}
   }
   Future<void> _add(FarmProduct product)async{
     final user=Supabase.instance.client.auth.currentUser;
@@ -680,7 +700,8 @@ class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
     return Scaffold(backgroundColor:const Color(0xFFF1F3F6),appBar:AppBar(title:const Text('Seller storefront'),actions:[IconButton(onPressed:_load,tooltip:'Refresh',icon:const Icon(Icons.refresh))]),body:loading?const Center(child:CircularProgressIndicator()):error.isNotEmpty?Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(error))):RefreshIndicator(onRefresh:_load,child:CustomScrollView(slivers:[
       SliverToBoxAdapter(child:Container(color:colors.surface,padding:const EdgeInsets.all(18),child:Row(children:[
         logoUrl.isNotEmpty?WorklyNetworkAvatar(url:logoUrl,radius:30,semanticLabel:'$storeName store logo',fallbackIcon:Icons.storefront):const CircleAvatar(radius:30,child:Icon(Icons.storefront,size:28)),
-        const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(storeName,style:const TextStyle(fontSize:21,fontWeight:FontWeight.w900)),if(district.isNotEmpty)Text(district,style:TextStyle(color:colors.onSurfaceVariant)),Text('${products.length} active products',style:TextStyle(color:colors.onSurfaceVariant,fontSize:12))])),
+        const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(storeName,style:const TextStyle(fontSize:21,fontWeight:FontWeight.w900)),if(district.isNotEmpty)Text(district,style:TextStyle(color:colors.onSurfaceVariant)),Text('${products.length} active products · ${followerCount} followers',style:TextStyle(color:colors.onSurfaceVariant,fontSize:12))])),
+        TextButton.icon(onPressed:followBusy?null:_toggleFollow,icon:Icon(following?Icons.favorite:Icons.favorite_border),label:Text(followBusy?'...':following?'Following':'Follow')),
       ]))),
       if(products.isEmpty)const SliverFillRemaining(hasScrollBody:false,child:Center(child:Text('No active products available from this seller yet.')))
       else SliverPadding(padding:const EdgeInsets.all(12),sliver:SliverGrid.builder(gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,mainAxisSpacing:10,crossAxisSpacing:10,childAspectRatio:.68),itemCount:products.length,itemBuilder:(context,index){final p=products[index];return Card(clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>ProductDetailsPage(product:p,onAdd:()=>_add(p)))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
