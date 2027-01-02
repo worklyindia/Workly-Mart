@@ -799,6 +799,65 @@ class _SellerWalletPageState extends State<SellerWalletPage>{
   );
 }
 
+class AdminSellerWalletWithdrawalsPage extends StatefulWidget {
+  const AdminSellerWalletWithdrawalsPage({super.key});
+  @override State<AdminSellerWalletWithdrawalsPage> createState()=>_AdminSellerWalletWithdrawalsPageState();
+}
+class _AdminSellerWalletWithdrawalsPageState extends State<AdminSellerWalletWithdrawalsPage>{
+  final db=Supabase.instance.client;bool loading=true,busy=false;String? error;List<Map<String,dynamic>> rows=[];
+  @override void initState(){super.initState();load();}
+  Future<void> load()async{
+    setState(()=>loading=true);
+    try{
+      rows=List<Map<String,dynamic>>.from(await db.from('seller_wallet_withdrawals').select('id,seller_id,amount,status,created_at,bank:seller_wallet_bank_accounts!seller_wallet_withdrawals_bank_account_id_fkey(account_holder,bank_name,account_number,ifsc_code),seller:seller_profiles!seller_wallet_withdrawals_seller_id_fkey(store_name,seller_code)').eq('status','pending').order('created_at'));
+      error=null;
+    }catch(e){error=e.toString();}
+    if(mounted)setState(()=>loading=false);
+  }
+  Future<void> review(Map<String,dynamic> row,String status)async{
+    final utr=TextEditingController(),note=TextEditingController();
+    try{
+      final ok=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+        title:Text(status=='paid'?'Confirm Seller Bank Transfer':'Reject Seller Withdrawal'),
+        content:Column(mainAxisSize:MainAxisSize.min,children:[
+          Text('Amount: ₹'+((row['amount'] as num?)??0).toStringAsFixed(2)),
+          if(status=='paid')TextField(controller:utr,decoration:const InputDecoration(labelText:'UTR / Bank Reference')),
+          TextField(controller:note,decoration:const InputDecoration(labelText:'Admin note')),
+        ]),
+        actions:[TextButton(onPressed:()=>Navigator.pop(context,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(context,true),child:Text(status=='paid'?'Mark Paid':'Reject'))],
+      ));
+      if(ok!=true)return;
+      if(status=='paid'&&utr.text.trim().isEmpty)throw Exception('UTR reference is required after bank transfer.');
+      setState(()=>busy=true);
+      await db.rpc('admin_review_seller_wallet_withdrawal',params:{'p_withdrawal_id':row['id'],'p_status':status,'p_utr_reference':utr.text.trim(),'p_admin_note':note.text.trim()});
+      await load();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Seller withdrawal '+status+'.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Payout review failed: '+e.toString())));}
+    finally{utr.dispose();note.dispose();if(mounted)setState(()=>busy=false);}
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Seller Wallet Payouts'),actions:[IconButton(onPressed:load,icon:const Icon(Icons.refresh))]),
+    body:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Text(error!)):rows.isEmpty?const Center(child:Text('No Pending Seller Payout Requests')):ListView(padding:const EdgeInsets.all(14),children:rows.map((row){
+      final bank=row['bank'] as Map? ?? {},seller=row['seller'] as Map? ?? {};
+      return Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text((seller['store_name']??'Seller').toString(),style:const TextStyle(fontSize:17,fontWeight:FontWeight.w900)),
+        Text('Seller ID: '+(seller['seller_code']??row['seller_id']).toString()),
+        Text('Payout: ₹'+((row['amount'] as num?)??0).toStringAsFixed(2)),
+        Text('Account Holder: '+(bank['account_holder']??'—').toString()),
+        Text('Bank: '+(bank['bank_name']??'—').toString()),
+        Text('Account Number: '+(bank['account_number']??'—').toString()),
+        Text('IFSC: '+(bank['ifsc_code']??'—').toString()),
+        const SizedBox(height:10),
+        Row(children:[
+          Expanded(child:OutlinedButton(onPressed:busy?null:()=>review(row,'rejected'),child:const Text('Reject & Reverse'))),
+          const SizedBox(width:8),
+          Expanded(child:FilledButton(onPressed:busy?null:()=>review(row,'paid'),child:const Text('Mark Paid'))),
+        ]),
+      ])));
+    }).toList()),
+  );
+}
+
 class AdminCustomerWalletWithdrawalsPage extends StatefulWidget{const AdminCustomerWalletWithdrawalsPage({super.key});@override State<AdminCustomerWalletWithdrawalsPage> createState()=>_AdminCustomerWalletWithdrawalsPageState();}
 class _AdminCustomerWalletWithdrawalsPageState extends State<AdminCustomerWalletWithdrawalsPage>{
  final db=Supabase.instance.client;bool loading=true,busy=false;String? error;List<Map<String,dynamic>> rows=[];
