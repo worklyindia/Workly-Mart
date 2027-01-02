@@ -55,3 +55,9 @@ button, input { font: inherit; }
 .cart-product-art{overflow:hidden}
 .cart-product-art img{width:100%;height:100%;object-fit:cover}
 @media(max-width:640px){.cart-line{grid-template-columns:68px minmax(0,1fr)}.cart-line>strong{grid-column:2}.cart-product-art{height:68px}}
+
+.product-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.product-detail-actions .catalog-view{margin-top:0}
+.product-detail-actions .catalog-secondary{width:100%;min-height:44px}
+.wishlist-remove{width:100%;margin-top:9px;cursor:pointer}
+@media(max-width:560px){.product-detail-actions{grid-template-columns:1fr}}
