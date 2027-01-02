@@ -13,12 +13,12 @@ export default function HomePage() {
       <header style={{ background: "#176b3a", color: "white" }}>
         <div style={{ maxWidth: 1180, margin: "auto", padding: "18px 22px", display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
           <a href="/" style={{ fontSize: 24, fontWeight: 800 }}>Workly Mart</a>
-          <form action="/search" style={{ flex: "1 1 320px", display: "flex", gap: 8 }}>
+          <form action="/products" style={{ flex: "1 1 320px", display: "flex", gap: 8 }}>
             <input name="q" placeholder="Search products, brands and more" aria-label="Search products" style={{ width: "100%", border: 0, borderRadius: 7, padding: "12px 14px" }} />
             <button style={{ border: 0, borderRadius: 7, padding: "0 18px", fontWeight: 700 }}>Search</button>
           </form>
           <nav aria-label="Main navigation" style={{ display: "flex", gap: 18, fontWeight: 700 }}>
-            <a href="/account">Account</a><a href="/cart">Cart</a><a href="/seller">Become a seller</a>
+            <a href="/auth">Account</a><a href="/cart">Cart</a><a href="/seller">Become a seller</a>
           </nav>
         </div>
       </header>
