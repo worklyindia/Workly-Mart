@@ -122,3 +122,55 @@ button, input { font: inherit; }
 .seller-store-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .seller-store-actions>span{font-size:13px;font-weight:800;color:#526158}
 .seller-store-actions .catalog-view{margin:0}
+
+
+/* Flipkart-inspired customer storefront refresh (Workly Mart brand kept intact). */
+.storefront-header{background:#2874f0;color:#fff;box-shadow:0 2px 8px rgba(18,45,88,.12);position:relative;z-index:5}
+.storefront-nav{max-width:1240px;min-height:72px;padding:12px 22px;gap:20px}
+.storefront-brand{font-size:25px;letter-spacing:-.6px;color:#fff}
+.storefront-search{flex:1 1 360px;max-width:620px}
+.storefront-search input{height:42px;background:#f5f8ff;border:1px solid #dce7fb;border-radius:3px 0 0 3px;padding:0 15px;color:#172b4d;outline:none}
+.storefront-search input:focus{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.storefront-search button{height:42px;border-radius:0 3px 3px 0;background:#ffe500;color:#172b4d;padding:0 22px}
+.storefront-nav nav{gap:18px;font-size:14px}
+.storefront-nav nav a{padding:9px 0;white-space:nowrap}
+.storefront-nav nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.storefront-hero{max-width:1196px;margin:18px auto 0;border:0;border-radius:4px;background:linear-gradient(112deg,#e8f1ff 0%,#f5f8ff 58%,#fff6d7 100%);padding:clamp(30px,5vw,58px);min-height:250px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.storefront-hero .catalog-eyebrow{color:#2874f0}
+.storefront-hero h1{max-width:720px;color:#172b4d;font-size:clamp(32px,4.5vw,52px);letter-spacing:-1.4px}
+.storefront-hero>p:not(.catalog-eyebrow){color:#52647e;font-size:16px}
+.storefront-hero .catalog-view{background:#2874f0;color:#fff;border-radius:3px;padding:13px 24px;min-width:170px}
+.storefront-section{max-width:1240px;margin:24px auto;padding:0 22px}
+.storefront-section-head{background:#fff;padding:17px 18px;border-bottom:1px solid #edf1f7;margin:0;align-items:center}
+.storefront-section-head h2{font-size:21px;color:#172b4d}
+.storefront-section-head>a{background:#2874f0;color:#fff;padding:9px 16px;border-radius:3px;font-size:13px}
+.storefront-section .catalog-grid{background:#fff;padding:18px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.storefront-section .catalog-card{border:1px solid #edf0f5;border-radius:4px;padding:12px;transition:box-shadow .18s ease,transform .18s ease}
+.storefront-section .catalog-card:hover{box-shadow:0 5px 18px rgba(25,55,95,.13);transform:translateY(-2px)}
+.storefront-section .catalog-placeholder{height:150px;background:#fff;border-radius:3px}
+.storefront-section .catalog-category{color:#75849b}
+.storefront-section .catalog-card h3{font-size:15px;line-height:1.4;color:#172b4d;min-height:42px}
+.storefront-section .catalog-price{color:#172b4d;font-size:18px}
+.storefront-section .catalog-old-price{color:#75849b;font-size:12px}
+.storefront-section .catalog-view{background:#2874f0;border-radius:3px;font-size:13px;padding:10px}
+.storefront-categories{background:#fff;padding:18px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.storefront-category{border:1px solid #edf0f5;border-radius:4px;text-align:center;min-height:100px;align-content:center;justify-items:center}
+.storefront-category:hover{border-color:#2874f0;background:#f7faff}
+.storefront-category strong{color:#172b4d}
+.storefront-category span,.storefront-features a{color:#2874f0}
+.storefront-features article{border-radius:4px;border-color:#edf0f5}
+.storefront-features h3{color:#172b4d}
+.storefront-footer{background:#172b4d;margin-top:40px}
+@media(max-width:760px){
+ .storefront-nav{gap:10px}
+ .storefront-brand{font-size:22px}
+ .storefront-search{order:3;flex-basis:100%;max-width:none}
+ .storefront-nav nav{order:4;overflow-x:auto;flex-wrap:nowrap;width:100%;gap:18px;padding:2px 0 6px}
+ .storefront-hero{margin:12px 12px 0;min-height:220px;border-radius:4px}
+ .storefront-section{padding:0 12px;margin:18px auto}
+ .storefront-section .catalog-grid{padding:12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .storefront-section .catalog-placeholder{height:118px}
+ .storefront-section-head{padding:14px 12px}
+ .storefront-section-head h2{font-size:18px}
+}
+@media(max-width:380px){.storefront-section .catalog-grid{grid-template-columns:1fr}.storefront-nav nav{font-size:13px}}
