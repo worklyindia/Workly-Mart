@@ -49,7 +49,7 @@ class WorklyFlipkartHome extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Container(
-              color: colors.surface,
+              color: WorklyColors.brand,
               padding: const EdgeInsets.fromLTRB(16, 10, 12, 12),
               child: Row(
                 children: [
@@ -57,11 +57,11 @@ class WorklyFlipkartHome extends StatelessWidget {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: WorklyColors.brand.withValues(alpha: .09),
+                      color: Colors.white.withValues(alpha: .16),
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: const Icon(Icons.shopping_bag_rounded,
-                        color: WorklyColors.brand, size: 25),
+                        color: Colors.white, size: 25),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -70,14 +70,14 @@ class WorklyFlipkartHome extends StatelessWidget {
                       children: [
                         Text('Workly Mart',
                             style: TextStyle(
-                              color: colors.onSurface,
+                              color: Colors.white,
                               fontSize: 19,
                               fontWeight: FontWeight.w900,
                               letterSpacing: -.45,
                             )),
                         Text('Shop smart. Live better.',
                             style: TextStyle(
-                              color: colors.onSurfaceVariant,
+                              color: Colors.white.withValues(alpha: .82),
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                             )),
@@ -87,12 +87,12 @@ class WorklyFlipkartHome extends StatelessWidget {
                   IconButton(
                     onPressed: onWishlistTap,
                     tooltip: 'Wishlist',
-                    icon: const Icon(Icons.favorite_border_rounded),
+                    icon: const Icon(Icons.favorite_border_rounded, color: Colors.white),
                   ),
                   IconButton(
                     onPressed: onCartTap,
                     tooltip: 'Cart',
-                    icon: const Icon(Icons.shopping_cart_outlined),
+                    icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
                   ),
                 ],
               ),
@@ -103,7 +103,7 @@ class WorklyFlipkartHome extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 2),
               child: Material(
                 color: colors.surface,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(4),
                 child: InkWell(
                   onTap: onSearchTap,
                   borderRadius: BorderRadius.circular(14),
@@ -148,7 +148,7 @@ class WorklyFlipkartHome extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(19),
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF0D5134), Color(0xFF218653)],
+                    colors: [Color(0xFF2874F0), Color(0xFF1558B0)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -164,7 +164,7 @@ class WorklyFlipkartHome extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                              color: const Color(0x33D7F36A), width: 24),
+                              color: const Color(0x55FFE11B), width: 24),
                         ),
                       ),
                     ),
@@ -173,7 +173,7 @@ class WorklyFlipkartHome extends StatelessWidget {
                       bottom: 5,
                       child: Icon(Icons.local_mall_rounded,
                           size: 108,
-                          color: const Color(0x33D7F36A)),
+                          color: const Color(0x55FFE11B)),
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(18, 17, 16, 14),
@@ -185,7 +185,7 @@ class WorklyFlipkartHome extends StatelessWidget {
                                 horizontal: 9, vertical: 5),
                             decoration: BoxDecoration(
                               color: WorklyColors.accent,
-                              borderRadius: BorderRadius.circular(30),
+                              borderRadius: BorderRadius.circular(3),
                             ),
                             child: const Text(
                               'WORKLY MART SPECIALS',
@@ -269,7 +269,7 @@ class WorklyFlipkartHome extends StatelessWidget {
                                   height: 64,
                                   decoration: BoxDecoration(
                                     color: colors.surface,
-                                    borderRadius: BorderRadius.circular(15),
+                                    borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
                                         color: colors.outlineVariant),
                                   ),
@@ -455,7 +455,7 @@ class _ProductCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 7, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF137A45),
+                            color: const Color(0xFF2874F0),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
