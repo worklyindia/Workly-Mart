@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { effectiveDiscount, effectivePrice } from "@/lib/pricing";
+import FavoriteButton from "../favorite-button";
 
 type Product = {
   id: string;
@@ -79,7 +80,7 @@ function ProductsContent() {
     <main className="catalog-page">
       <header className="catalog-header">
         <a href="/" className="catalog-brand">Workly Mart</a>
-        <nav className="catalog-nav"><a href="/auth">Login</a><a href="/orders">Orders</a><a href="/cart">🛒 Cart</a></nav>
+        <nav className="catalog-nav"><a href="/auth">Login</a><a href="/orders">Orders</a><a href="/wishlist">♡ Wishlist</a><a href="/cart">🛒 Cart</a></nav>
       </header>
       <section className="catalog-intro">
         <p className="catalog-eyebrow">WORKLY INDIA MARKETPLACE</p>
@@ -106,7 +107,7 @@ function ProductsContent() {
         <section className="catalog-grid" aria-label="Products">
           {sortedVisible.map((product) => (
             <article className="catalog-card" key={product.id}>
-              <div className="catalog-placeholder" aria-hidden="true">{product.image_paths?.[0]?<Image src={createClient().storage.from("product-images").getPublicUrl(product.image_paths[0]).data.publicUrl} alt={product.name} width={320} height={180} unoptimized className="market-product-image"/>:"WM"}</div>
+              <div className="catalog-placeholder catalog-image-wrap">{product.image_paths?.[0]?<Image src={createClient().storage.from("product-images").getPublicUrl(product.image_paths[0]).data.publicUrl} alt={product.name} width={320} height={180} unoptimized className="market-product-image"/>:"WM"}<FavoriteButton productId={product.id} compact/></div>
               <p className="catalog-category">{product.categories?.name ?? "Marketplace"}</p>
               <h2>{product.name}</h2>
               <p className="catalog-seller">{product.seller_profiles_public?.store_name ?? "Verified seller"}</p>
