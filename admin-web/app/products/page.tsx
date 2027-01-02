@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/supabase/client";\nimport { effectiveDiscount, effectivePrice } from "@/lib/pricing";
 
 type Product = {
   id: string;
@@ -37,7 +37,7 @@ export default function ProductsPage() {
         supabase.from("categories").select("id,name,slug").eq("is_active", true).order("sort_order"),
         supabase
           .from("products")
-          .select("id,name,description,price,unit,available_quantity,category_id,created_at,categories(name),seller_profiles(store_name)")
+          .select("id,name,description,price,discount_percent,discount_starts_at,discount_ends_at,unit,available_quantity,category_id,created_at,categories(name),seller_profiles(store_name)")
           .eq("status", "active")
           .order("created_at", { ascending: false })
           .limit(100),
@@ -95,7 +95,7 @@ export default function ProductsPage() {
               <p className="catalog-category">{product.categories?.name ?? "Marketplace"}</p>
               <h2>{product.name}</h2>
               <p className="catalog-seller">{product.seller_profiles?.store_name ?? "Verified seller"}</p>
-              <p className="catalog-price">₹{Number(product.price).toLocaleString("en-IN")} <span>/ {product.unit}</span></p>
+              <p className="catalog-price">₹{effectivePrice(product).toLocaleString("en-IN")} <span>/ {product.unit}</span></p>{effectiveDiscount(product)>0&&<p className="catalog-old-price">₹{Number(product.price).toLocaleString("en-IN")} · {effectiveDiscount(product)}% off</p>}
               <p className="catalog-stock">{Number(product.available_quantity) > 0 ? "In stock" : "Currently unavailable"}</p>
               <a className="catalog-view" href={`/products/${product.id}`}>View product</a>
             </article>
