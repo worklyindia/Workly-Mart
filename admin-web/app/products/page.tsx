@@ -20,7 +20,7 @@ type Product = {
   category_id: string | null;
   created_at: string;
   categories?: { name: string } | null;
-  seller_profiles?: { store_name: string } | null;
+  seller_profiles_public?: { store_name: string } | null;
 };
 
 type Category = { id: string; name: string; slug: string };
@@ -43,7 +43,7 @@ function ProductsContent() {
         supabase.from("categories").select("id,name,slug").eq("is_active", true).order("sort_order"),
         supabase
           .from("products")
-          .select("id,name,description,price,discount_percent,discount_starts_at,discount_ends_at,unit,available_quantity,category_id,image_paths,created_at,categories(name),seller_profiles(store_name)")
+          .select("id,name,description,price,discount_percent,discount_starts_at,discount_ends_at,unit,available_quantity,category_id,image_paths,created_at,categories(name),seller_profiles_public(store_name)")
           .eq("status", "active")
           .order("created_at", { ascending: false })
           .limit(100),
@@ -63,7 +63,7 @@ function ProductsContent() {
 
   const visible = products.filter((product) => {
     const term = query.trim().toLowerCase();
-    const matchesText = !term || [product.name, product.description, product.seller_profiles?.store_name, product.categories?.name]
+    const matchesText = !term || [product.name, product.description, product.seller_profiles_public?.store_name, product.categories?.name]
       .join(" ").toLowerCase().includes(term);
     const selectedCategory = categories.find((item) => item.id === category || item.slug === category || item.name.toLowerCase() === category.toLowerCase());
     return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category));
@@ -100,7 +100,7 @@ function ProductsContent() {
               <div className="catalog-placeholder" aria-hidden="true">{product.image_paths?.[0]?<Image src={createClient().storage.from("product-images").getPublicUrl(product.image_paths[0]).data.publicUrl} alt={product.name} width={320} height={180} unoptimized className="market-product-image"/>:"WM"}</div>
               <p className="catalog-category">{product.categories?.name ?? "Marketplace"}</p>
               <h2>{product.name}</h2>
-              <p className="catalog-seller">{product.seller_profiles?.store_name ?? "Verified seller"}</p>
+              <p className="catalog-seller">{product.seller_profiles_public?.store_name ?? "Verified seller"}</p>
               <p className="catalog-price">₹{effectivePrice(product).toLocaleString("en-IN")} <span>/ {product.unit}</span></p>{effectiveDiscount(product)>0&&<p className="catalog-old-price">₹{Number(product.price).toLocaleString("en-IN")} · {effectiveDiscount(product)}% off</p>}
               <p className="catalog-stock">{Number(product.available_quantity) > 0 ? "In stock" : "Currently unavailable"}</p>
               <a className="catalog-view" href={`/products/${product.id}`}>View product</a>
