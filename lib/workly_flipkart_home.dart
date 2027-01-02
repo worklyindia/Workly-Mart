@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'workly_theme.dart';
 
-/// Flipkart-inspired customer storefront, adapted to Workly Mart's green identity.
+/// Flipkart-inspired customer storefront with Workly Mart's blue/yellow identity.
 /// Product data and all commerce actions remain owned by the existing app.
 class WorklyFlipkartHome extends StatelessWidget {
   const WorklyFlipkartHome({
