@@ -560,7 +560,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
             Text(p.sellerName??'Verified seller',style:const TextStyle(fontWeight:FontWeight.w800)),
             if(p.sellerDistrict!=null)Text(p.sellerDistrict!,style:Theme.of(context).textTheme.bodySmall),
           ])),
-          if(p.sellerId!=null)TextButton.icon(onPressed:followBusy?null:_toggleSellerFollow,icon:Icon(sellerFollowed?Icons.favorite:Icons.favorite_border,size:17),label:Text(followBusy?'...':sellerFollowed?'Following':'Follow')),
+          if(p.sellerId!=null)Wrap(spacing:4,children:[
+            TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>SellerStorefrontPage(sellerId:p.sellerId!))),icon:const Icon(Icons.storefront_outlined,size:17),label:const Text('Visit store')),
+            TextButton.icon(onPressed:followBusy?null:_toggleSellerFollow,icon:Icon(sellerFollowed?Icons.favorite:Icons.favorite_border,size:17),label:Text(followBusy?'...':sellerFollowed?'Following':'Follow')),
+          ]),
         ])),
         if(p.sellerId!=null)Padding(padding:const EdgeInsets.only(left:44,top:2),child:Text('$sellerFollowers followers',style:Theme.of(context).textTheme.bodySmall)),
           ]),
@@ -635,6 +638,53 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
       ]),
     )),
   );
+  }
+}
+
+
+class SellerStorefrontPage extends StatefulWidget {
+  const SellerStorefrontPage({super.key,required this.sellerId});
+  final String sellerId;
+  @override State<SellerStorefrontPage> createState()=>_SellerStorefrontPageState();
+}
+class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
+  bool loading=true;
+  String storeName='Seller Store',district='',logoUrl='',error='';
+  List<FarmProduct> products=[];
+  @override void initState(){super.initState();_load();}
+  Future<void> _load()async{
+    try{
+      final db=Supabase.instance.client;
+      final seller=await db.from('seller_profiles').select('store_name,district,logo_url').eq('id',widget.sellerId).maybeSingle();
+      if(seller==null)throw Exception('This seller storefront is unavailable.');
+      final rows=await db.from('products').select('id,seller_id,name,description,price,unit,available_quantity,image_paths,video_url,discount_percent,categories(name),seller_profiles(store_name,district,logo_url)').eq('seller_id',widget.sellerId).eq('status','active').gt('available_quantity',0).order('created_at',ascending:false).limit(60);
+      if(!mounted)return;
+      setState(()=>{storeName:(seller['store_name']??'Seller Store').toString(),district:(seller['district']??'').toString(),logoUrl:(seller['logo_url']??'').toString(),products:rows.map((r)=>FarmProduct.fromMap(r)).toList(),loading:false});
+    }catch(e){if(mounted)setState(()=>{error:e.toString(),loading:false});}
+  }
+  Future<void> _add(FarmProduct product)async{
+    final user=Supabase.instance.client.auth.currentUser;
+    if(user==null||product.id==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Sign in to add products to your cart.')));return;}
+    try{await Supabase.instance.client.from('cart_items').upsert({'user_id':user.id,'product_id':product.id,'quantity':1},onConflict:'user_id,product_id');if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Added to cart.')));}
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not update cart: $e')));}
+  }
+  @override Widget build(BuildContext context){
+    final colors=Theme.of(context).colorScheme;
+    return Scaffold(backgroundColor:const Color(0xFFF1F3F6),appBar:AppBar(title:const Text('Seller storefront'),actions:[IconButton(onPressed:_load,tooltip:'Refresh',icon:const Icon(Icons.refresh))]),body:loading?const Center(child:CircularProgressIndicator()):error.isNotEmpty?Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(error))):RefreshIndicator(onRefresh:_load,child:CustomScrollView(slivers:[
+      SliverToBoxAdapter(child:Container(color:colors.surface,padding:const EdgeInsets.all(18),child:Row(children:[
+        logoUrl.isNotEmpty?WorklyNetworkAvatar(url:logoUrl,radius:30,semanticLabel:'$storeName store logo',fallbackIcon:Icons.storefront):const CircleAvatar(radius:30,child:Icon(Icons.storefront,size:28)),
+        const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(storeName,style:const TextStyle(fontSize:21,fontWeight:FontWeight.w900)),if(district.isNotEmpty)Text(district,style:TextStyle(color:colors.onSurfaceVariant)),Text('${products.length} active products',style:TextStyle(color:colors.onSurfaceVariant,fontSize:12))])),
+      ]))),
+      if(products.isEmpty)const SliverFillRemaining(hasScrollBody:false,child:Center(child:Text('No active products available from this seller yet.')))
+      else SliverPadding(padding:const EdgeInsets.all(12),sliver:SliverGrid.builder(gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,mainAxisSpacing:10,crossAxisSpacing:10,childAspectRatio:.68),itemCount:products.length,itemBuilder:(context,index){final p=products[index];return Card(clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>ProductDetailsPage(product:p,onAdd:()=>_add(p)))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Expanded(child:Padding(padding:const EdgeInsets.all(8),child:p.imageUrl!=null?WorklyNetworkImage(url:p.imageUrl!,aspectRatio:WorklyImageRatio.thumbnail,semanticLabel:p.name,radius:WorklyRadius.control):Center(child:Text(p.emoji,style:const TextStyle(fontSize:36))))),
+        Padding(padding:const EdgeInsets.fromLTRB(10,2,10,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(p.name,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w800)),
+          const SizedBox(height:4),Text('₹${(p.discountPercent>0?p.price*(1-p.discountPercent/100):p.price).toStringAsFixed(0)} / ${p.unit}',style:TextStyle(color:colors.primary,fontWeight:FontWeight.w900)),
+          Text('View product',style:TextStyle(color:colors.onSurfaceVariant,fontSize:12)),
+        ])),
+      ])));})),
+    ])));
   }
 }
 
