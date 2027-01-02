@@ -1,0 +1,68 @@
+name: Workly Mart iOS CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "lib/**"
+      - "assets/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lib/**"
+      - "assets/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workly-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate iOS platform scaffold
+        run: flutter create . --platforms=ios --org com.worklyindia --project-name workly_farm
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+      - name: Flutter Analyze
+        id: flutter_analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Flutter Tests
+        id: flutter_tests
+        run: flutter test
+      - name: Build iOS release (unsigned)
+        id: ios_build
+        run: |
+          flutter build ios --release --no-codesign \
+            --dart-define=SUPABASE_URL=https://bwbzcohfordgshszwggg.supabase.co \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_KPmDCuxLiJzG9x0MBRPrcg_zvlCvpEz
+      - name: Publish iOS build summary
+        if: always()
+        run: |
+          {
+            echo "# Workly Mart iOS build"
+            echo
+            echo "- Branch: $GITHUB_REF_NAME"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Analyze: ${{ steps.flutter_analyze.outcome || 'not run' }}"
+            echo "- Tests: ${{ steps.flutter_tests.outcome || 'not run' }}"
+            echo "- Unsigned iOS release build: ${{ steps.ios_build.outcome || 'not run' }}"
+            echo
+            echo "This validates compilation only. TestFlight/App Store distribution still requires Apple Developer signing credentials and release configuration."
+          } >> "$GITHUB_STEP_SUMMARY"
