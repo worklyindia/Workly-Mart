@@ -678,7 +678,7 @@ class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
       if(following){await db.from('seller_follows').delete().eq('follower_id',user.id).eq('seller_id',widget.sellerId);}
       else{await db.from('seller_follows').insert({'follower_id':user.id,'seller_id':widget.sellerId});}
       final count=await db.rpc('get_seller_follower_count',params:{'p_seller_id':widget.sellerId});
-      if(mounted)setState(()=>{following=!following;followerCount=(count as num).toInt();});
+      if(mounted)setState((){following=!following;followerCount=(count as num).toInt();});
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not update seller follow: $e')));}
     finally{if(mounted)setState(()=>followBusy=false);}
   }
@@ -701,7 +701,7 @@ class _SellerStorefrontPageState extends State<SellerStorefrontPage>{
       SliverToBoxAdapter(child:Container(color:colors.surface,padding:const EdgeInsets.all(18),child:Row(children:[
         logoUrl.isNotEmpty?WorklyNetworkAvatar(url:logoUrl,radius:30,semanticLabel:'$storeName store logo',fallbackIcon:Icons.storefront):const CircleAvatar(radius:30,child:Icon(Icons.storefront,size:28)),
         const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(storeName,style:const TextStyle(fontSize:21,fontWeight:FontWeight.w900)),if(district.isNotEmpty)Text(district,style:TextStyle(color:colors.onSurfaceVariant)),Text('${products.length} active products · ${followerCount} followers',style:TextStyle(color:colors.onSurfaceVariant,fontSize:12))])),
-        TextButton.icon(onPressed:followBusy?null:_toggleFollow,icon:Icon(following?Icons.favorite:Icons.favorite_border),label:Text(followBusy?'...':following?'Following':'Follow')),
+        IconButton(tooltip:following?'Unfollow store':'Follow store',onPressed:followBusy?null:_toggleFollow,icon:Icon(following?Icons.favorite:Icons.favorite_border,color:following?Colors.red:null)),
       ]))),
       if(products.isEmpty)const SliverFillRemaining(hasScrollBody:false,child:Center(child:Text('No active products available from this seller yet.')))
       else SliverPadding(padding:const EdgeInsets.all(12),sliver:SliverGrid.builder(gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,mainAxisSpacing:10,crossAxisSpacing:10,childAspectRatio:.68),itemCount:products.length,itemBuilder:(context,index){final p=products[index];return Card(clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>ProductDetailsPage(product:p,onAdd:()=>_add(p)))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
