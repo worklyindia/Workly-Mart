@@ -202,12 +202,18 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
+            echo "Missing GitHub repository variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY."
+            exit 1
+          fi
           for attempt in 1 2 3 4; do
             echo "Android release build attempt ${attempt}/4"
             if flutter build apk --release --build-name "0.2.${GITHUB_RUN_NUMBER}" --build-number "$GITHUB_RUN_NUMBER" \
-              --dart-define=SUPABASE_URL=https://bwbzcohfordgshszwggg.supabase.co \
-              --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_KPmDCuxLiJzG9x0MBRPrcg_zvlCvpEz; then
+              --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+              --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"; then
               exit 0
             fi
             if [ "$attempt" -lt 4 ]; then
