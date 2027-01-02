@@ -354,6 +354,7 @@ class ProductDetailsPage extends StatefulWidget {
 }
 class _ProductDetailsPageState extends State<ProductDetailsPage>{
   bool favorite=false,loading=true,saving=false,favoriteSaving=false,canReview=false,sellerFollowed=false,followBusy=false;
+  String? reviewOrderItemId;
   int sellerFollowers=0;
   List<Map<String,dynamic>> reviews=[];
   List<Map<String,dynamic>> productOrders=[];
@@ -385,10 +386,19 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
         if(orderIds.isNotEmpty){
           final purchased=await Supabase.instance.client.from('order_items')
             .select('id,order_id').eq('product_id',widget.product.id!).inFilter('order_id',orderIds);
-          canReview=purchased.isNotEmpty;
           final purchasedIds=purchased.map((item)=>item['order_id'].toString()).toSet();
           productOrders=List<Map<String,dynamic>>.from(customerOrders
             .where((order)=>purchasedIds.contains(order['id'].toString())));
+          final deliveredOrderIds=customerOrders
+            .where((order)=>order['status'].toString().toLowerCase()=='delivered')
+            .map((order)=>order['id']).toList();
+          if(deliveredOrderIds.isNotEmpty){
+            final deliveredItems=await Supabase.instance.client.from('order_items')
+              .select('id,order_id').eq('product_id',widget.product.id!)
+              .inFilter('order_id',deliveredOrderIds).order('id');
+            canReview=deliveredItems.isNotEmpty;
+            reviewOrderItemId=deliveredItems.isNotEmpty?deliveredItems.first['id'].toString():null;
+          }
         }
       }
       if(widget.product.sellerId!=null){
@@ -433,9 +443,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>{
     if(reviewText.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Write a short review first.')));return;}
     setState(()=>saving=true);
     try{
+      final orderItemId=reviewOrderItemId;
+      if(orderItemId==null)throw StateError('A delivered order item is required to review this product.');
       await Supabase.instance.client.from('product_reviews').upsert({
-        'product_id':widget.product.id,'customer_id':user.id,'rating':rating,'review_text':reviewText.text.trim()
-      },onConflict:'product_id,customer_id');
+        'order_item_id':orderItemId,'product_id':widget.product.id,'customer_id':user.id,
+        'rating':rating,'review_text':reviewText.text.trim()
+      },onConflict:'order_item_id');
       reviewText.clear();await _load();
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Review saved.')));
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Review could not be saved. Only customers who purchased this product can review it. $e')));}
