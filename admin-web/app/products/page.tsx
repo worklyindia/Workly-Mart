@@ -59,7 +59,8 @@ export default function ProductsPage() {
     const term = query.trim().toLowerCase();
     const matchesText = !term || [product.name, product.description, product.seller_profiles?.store_name, product.categories?.name]
       .join(" ").toLowerCase().includes(term);
-    return matchesText && (!category || product.category_id === category);
+    const selectedCategory = categories.find((item) => item.id === category || item.slug === category || item.name.toLowerCase() === category.toLowerCase());
+    return matchesText && (!category || product.category_id === (selectedCategory?.id ?? category));
   });
 
   return (
