@@ -2,7 +2,8 @@
 import {useCallback,useEffect,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {createClient} from "@/lib/supabase/client";\nimport {effectivePrice} from "@/lib/pricing";
+import {createClient} from "@/lib/supabase/client";
+import {effectivePrice} from "@/lib/pricing";
 type Item={id:string;quantity:number;products:{id:string;name:string;price:number;discount_percent?:number|null;discount_starts_at?:string|null;discount_ends_at?:string|null;unit:string;available_quantity:number;status:string;seller_profiles?:{store_name:string}|null}|null};
 export default function CartPage(){
  const router=useRouter();const [items,setItems]=useState<Item[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(""),[message,setMessage]=useState("");
