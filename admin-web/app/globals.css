@@ -24,3 +24,5 @@ button, input { font: inherit; }
 .order-detail-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:18px;align-items:start}.order-detail-grid .seller-section{margin:0}.return-form{display:grid;gap:14px;max-width:520px}.return-form .catalog-search select,.return-form .catalog-search textarea{width:100%;padding:12px;border:1px solid #d9e3da;border-radius:8px;background:#fff;color:#17221b}@media(max-width:760px){.order-detail-grid{grid-template-columns:1fr}}
 
 .tracking-event{border-left:3px solid #cfe5d3;padding:8px 0 8px 14px;margin:10px 0}.tracking-event p{margin:5px 0}.seller-section a{color:#176b3a;text-decoration:underline}
+
+.market-product-image{width:100%;height:100%;max-height:100%;object-fit:contain;border-radius:8px}.catalog-placeholder .market-product-image{width:100%;height:120px;object-fit:cover}.product-art .market-product-image{height:100%;min-height:240px;object-fit:contain}
