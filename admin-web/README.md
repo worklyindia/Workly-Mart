@@ -18,7 +18,7 @@ Only the publishable/anon key belongs in browser configuration. Never put the Su
 - Product detail pages with seller product photos, stock display and scheduled discount pricing.
 - Supabase email/password sign-in and registration at `/auth`.
 - Customer cart backed by `cart_items` and existing RLS policies.
-- COD checkout: authenticated delivery quote from `shiprocket-rate-quote`, then order placement through the idempotent `place-order` Edge Function. Stock, quote expiry, cart snapshot, customer identity and COD eligibility are checked server-side.
+- COD checkout: authenticated delivery quote from the existing `shiprocket-rate-quote` Edge Function, then order placement through the existing `place_order_from_cart_with_delivery` Supabase RPC. The deployed RPC validates quote ownership/expiry, quote-to-address/payment match, cart snapshot, stock and customer identity in a database transaction. The newer idempotency Edge Function/migration set in this branch is not yet deployed to the live project; do not claim duplicate-request idempotency until staging migration and function rollout are complete.
 - Customer order history and order detail pages at `/orders`, including parcel tracking information and eligible return-request submission.
 - Seller application, approved-seller product submission with product-image storage, listings, inventory and seller-wise fulfilment at `/seller`.
 - Seller wallet ledger, bank account management and withdrawal requests at `/seller/wallet`.
@@ -28,7 +28,7 @@ Only the publishable/anon key belongs in browser configuration. Never put the Su
 
 ## Deliberately not enabled yet
 
-- Razorpay online checkout is not enabled in the web UI. The repository contains payment Edge Function and reconciliation code, but the full browser-to-provider flow must be verified against the exact deployed migration/function versions and Razorpay test credentials before accepting payments.
+- Razorpay online checkout is not enabled in the web UI. The existing live Supabase Razorpay Edge Function is active, but the latest repository's idempotency/reconciliation migrations are ahead of the live migration history. Verify and roll out those migrations and the matching Edge Function in staging before enabling online web payments.
 - Production email templates, OAuth providers and auth redirect URLs must be configured and tested for the production domain.
 - Carrier label creation, pickup, tracking webhooks, reverse pickup and refunds must be tested with the production-intended Shiprocket account.
 - Flutter release artifacts must pass their current Android build and device testing; web CI does not verify Flutter.
