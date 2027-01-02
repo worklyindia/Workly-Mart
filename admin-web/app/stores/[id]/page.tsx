@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import {useParams,useRouter} from "next/navigation";
+import {useParams} from "next/navigation";
 import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {effectiveDiscount,effectivePrice} from "@/lib/pricing";
